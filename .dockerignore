@@ -1,0 +1,6 @@
+.git
+.woodlife-data
+.env
+node_modules
+playwright-report
+test-results

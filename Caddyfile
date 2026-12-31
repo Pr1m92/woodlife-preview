@@ -1,0 +1,5 @@
+{$WOODLIFE_DOMAIN} {
+  reverse_proxy app:4173 {
+    header_up X-Woodlife-Client-IP {remote_host}
+  }
+}

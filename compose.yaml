@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      WOODLIFE_PUBLIC_URL: https://${WOODLIFE_DOMAIN:?Set WOODLIFE_DOMAIN in .env}
+      WOODLIFE_PASSWORD: ${WOODLIFE_PASSWORD:?Set WOODLIFE_PASSWORD in .env}
+    volumes:
+      - woodlife_orders:/data
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      WOODLIFE_DOMAIN: ${WOODLIFE_DOMAIN:?Set WOODLIFE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  woodlife_orders:
+  caddy_data:
+  caddy_config:

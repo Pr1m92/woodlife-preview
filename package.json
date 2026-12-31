@@ -2,7 +2,7 @@
   "name": "woodlife-premium",
   "private": true,
   "scripts": {
-    "serve": "http-server . -p 4173 -c-1",
+    "serve": "node server.mjs",
     "test": "playwright test"
   },
   "devDependencies": {
