@@ -1,5 +1,5 @@
 import { api, finishes, has, products, stages } from "./studio-shared.mjs";
-import { mountCatalog } from "./studio-catalog.mjs";
+import { mountCatalog } from "./studio-catalog.mjs?v=gallery1";
 import { solutions } from "./studio-solutions.mjs";
 import { preview } from "./studio-config.mjs";
 
@@ -20,6 +20,35 @@ const segments = {
 let lastLayout = "custom";
 let solutionId = "";
 let requestId = null;
+const settings = document.querySelector("#settings");
+const confirmation = document.querySelector("#confirmation");
+const menu = document.querySelector(".menu");
+const nav = document.querySelector("#site-nav");
+const viewPlan = plan.querySelector(".view-plan");
+const conceptFinishes = { "compact-kitchen": "milk", "kitchen-window": "graphite", "narrow-hallway": "milk", "bathroom-storage": "graphite" };
+function toggleMenu(open) {
+  menu.setAttribute("aria-expanded", String(open));
+  menu.querySelector("use").setAttribute("href", open ? "#i-x" : "#i-menu");
+  nav.classList.toggle("expanded", open);
+}
+menu.addEventListener("click", () => toggleMenu(!nav.classList.contains("expanded")));
+document.addEventListener("click", (event) => {
+  if (!menu.contains(event.target) && nav.classList.contains("expanded")) toggleMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && nav.classList.contains("expanded")) {
+    toggleMenu(false);
+    menu.focus();
+  }
+});
+function showSketch(on) {
+  plan.querySelector(".sketch").hidden = !on;
+  document.querySelector("#brief-photo").hidden = on;
+  plan.querySelector(".photo-caption").hidden = on;
+  viewPlan.textContent = on ? "Вернуться к идее" : "Показать схему";
+}
+viewPlan.addEventListener("click", () => showSketch(plan.querySelector(".sketch").hidden));
+form.elements.width.addEventListener("invalid", () => { settings.open = true; });
 
 function show(node, message) {
   node.textContent = message;
@@ -68,7 +97,16 @@ function updatePlan() {
   const solution = solutions[solutionId];
   document.querySelector("#selected-solution").hidden = !solution;
   document.querySelector("#selected-solution-title").textContent = solution?.title ?? "";
-  document.querySelector("#selected-solution-prep").textContent = solution ? solution.prep : "";
+  const image = solutionId || { kitchen: "compact-kitchen", wardrobe: "wardrobe-niche", "built-in": "window-workspace" }[product];
+  const photo = document.querySelector("#brief-photo");
+  const path = "assets/woodlife/" + image + ".webp";
+  if (photo.getAttribute("src") !== path) photo.src = path;
+  viewPlan.hidden = layout === "custom";
+  if (viewPlan.hidden) showSketch(false);
+  document.querySelector("#settings-summary").textContent = [
+    !solution && products[product].label, products[product].layouts[layout], finishes[finish],
+    width && width + " см", timing,
+  ].filter(Boolean).join(" · ");
   try { localStorage.setItem(draftKey, JSON.stringify({ product, layout, finish, width, timing, solutionId })); }
   catch { /* The form still works without browser storage. */ }
 }
@@ -76,7 +114,7 @@ function updatePlan() {
 const sharedSolution = params.get("solution");
 const sharedProduct = has(solutions, sharedSolution) ? solutions[sharedSolution].product : params.get("product");
 const draft = has(products, sharedProduct)
-  ? { product: sharedProduct, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish"), width: params.get("width"), solutionId: sharedSolution }
+  ? { product: sharedProduct, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish") || conceptFinishes[sharedSolution], width: params.get("width"), solutionId: sharedSolution }
   : readDraft();
 if (has(products, draft.product)) form.elements.product.value = draft.product;
 if (has(finishes, draft.finish)) form.elements.finish.value = draft.finish;
@@ -84,6 +122,7 @@ if (Number(draft.width) >= 30 && Number(draft.width) <= 2000) form.elements.widt
 if (draft.timing && [...form.elements.timing.options].some((option) => option.value === draft.timing)) form.elements.timing.value = draft.timing;
 if (has(solutions, draft.solutionId) && solutions[draft.solutionId].product === form.elements.product.value) solutionId = draft.solutionId;
 buildLayouts(draft.layout || lastLayout);
+settings.open = !solutionId;
 updatePlan();
 
 function updateSolutionLink(hash = location.hash) {
@@ -102,7 +141,12 @@ function updateSolutionLink(hash = location.hash) {
 
 function pickSolution(id) {
   const solution = solutions[id];
+  form.hidden = false;
+  confirmation.hidden = true;
+  settings.open = false;
+  showSketch(false);
   if (form.elements.product.value !== solution.product) form.elements.width.value = "";
+  form.elements.finish.value = conceptFinishes[id] || "oak";
   solutionId = id;
   form.elements.product.value = solution.product;
   buildLayouts(solution.layout);
@@ -113,9 +157,14 @@ function pickSolution(id) {
   document.querySelector("#brief").scrollIntoView();
   document.querySelector("#brief-heading").focus({ preventScroll: true });
 }
-mountCatalog(pickSolution, solutions[solutionId]?.direction);
-document.querySelector("#clear-solution").addEventListener("click", () => {
+mountCatalog(pickSolution);
+document.querySelector("#custom-idea").addEventListener("click", () => {
+  form.hidden = false;
+  confirmation.hidden = true;
+  settings.open = true;
+  showSketch(false);
   solutionId = "";
+  briefMessage.hidden = true;
   requestId = null;
   updatePlan();
   updateSolutionLink();
@@ -133,14 +182,9 @@ form.addEventListener("input", (event) => {
   if (["product", "layout", "finish", "width"].includes(event.target.name)) updateSolutionLink();
 });
 for (const link of document.querySelectorAll("[data-preset]")) {
-  link.addEventListener("click", () => {
-    solutionId = "";
-    if (form.elements.product.value !== link.dataset.preset) form.elements.width.value = "";
-    form.elements.product.value = link.dataset.preset;
-    requestId = null;
-    buildLayouts();
-    updatePlan();
-    updateSolutionLink();
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    pickSolution(link.dataset.preset === "kitchen" ? "compact-kitchen" : "wardrobe-niche");
   });
 }
 
@@ -196,12 +240,21 @@ form.addEventListener("submit", async (event) => {
   requestId ??= globalThis.crypto?.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
   try {
     const result = await api("leads", { ...Object.fromEntries(new FormData(form)), solutionId, requestId, ...utm });
-    show(briefMessage, "Бриф принят. Код заявки: " + result.code + ". По нему можно посмотреть статус внизу страницы.");
+    form.hidden = true;
+    confirmation.hidden = false;
+    document.querySelector("#sent-title").textContent = preview ? "Демо-заявка создана" : "Заявка принята";
+    document.querySelector("#sent-detail").textContent = preview
+      ? "Откройте кабинет в этом браузере, чтобы увидеть заявку. В мастерскую она не отправлена."
+      : "Сохраните код заявки. По нему можно проверить статус заказа на сайте.";
+    document.querySelector("#copy-code span").textContent = result.code;
+    document.querySelector("#code-status").textContent = "";
+    document.querySelector("#tracking-result").hidden = true;
+    confirmation.focus();
     document.querySelector("#tracking-form").elements.code.value = result.code;
     form.elements.name.value = preview ? "Демо-клиент" : "";
     form.elements.contact.value = preview ? "@woodlife_demo" : "";
     form.elements.note.value = "";
-    form.elements.consent.checked = false;
+    form.elements.consent.checked = preview;
     requestId = null;
   } catch (error) {
     show(briefMessage, error.message + " Бриф можно скопировать и отправить в ВК.");
@@ -209,9 +262,27 @@ form.addEventListener("submit", async (event) => {
 });
 
 const tracking = document.querySelector("#tracking-form");
+document.querySelector("#copy-code").addEventListener("click", async () => {
+  const status = document.querySelector("#code-status");
+  try {
+    await navigator.clipboard.writeText(document.querySelector("#copy-code span").textContent);
+    status.textContent = "Код скопирован";
+  } catch { status.textContent = "Выделите код и скопируйте его вручную."; }
+});
+document.querySelector("#check-now").addEventListener("click", () => {
+  tracking.elements.code.value = document.querySelector("#copy-code span").textContent;
+  tracking.requestSubmit();
+});
+document.querySelector("#another").addEventListener("click", () => {
+  confirmation.hidden = true;
+  briefMessage.hidden = true;
+  form.hidden = false;
+  settings.querySelector("summary").focus();
+});
 if (preview) {
-  const { labelPreview } = await import("./studio-demo.mjs");
-  labelPreview();
+  for (const el of document.querySelectorAll(".demo-label, #demo-notice, #demo-desk")) el.hidden = false;
+  for (const el of document.querySelectorAll("#comment, #client-data, .consent")) el.hidden = true;
+  form.elements.consent.checked = true;
   form.elements.name.readOnly = true;
   form.elements.contact.readOnly = true;
   form.elements.name.value = "Демо-клиент";
@@ -232,4 +303,3 @@ tracking.addEventListener("submit", async (event) => {
   } catch (error) { show(result, error.message); }
   finally { button.disabled = false; }
 });
-

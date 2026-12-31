@@ -6,45 +6,157 @@
   <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
   <meta name="theme-color" content="#252e26">
   <title>Woodlife — кухни и мебель на заказ</title>
-  <link rel="stylesheet" href="studio.css">
-  <script type="module" src="studio.js"></script>
+  <link rel="stylesheet" href="studio.css?v=gallery1">
+  <script type="module" src="studio.js?v=gallery1"></script>
 </head>
-<body>
+<body class="showroom">
+
+  <!-- ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+***
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+  <svg class="symbols" aria-hidden="true"><symbol id="i-heart" viewBox="0 0 24 24">
+  <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+</symbol>
+<symbol id="i-menu" viewBox="0 0 24 24">
+  <path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" />
+</symbol>
+<symbol id="i-x" viewBox="0 0 24 24">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24">
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24">
+  <path d="m6 9 6 6 6-6" />
+</symbol>
+<symbol id="i-link-2" viewBox="0 0 24 24">
+  <path d="M9 17H7A5 5 0 0 1 7 7h2" />
+  <path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+  <line x1="8" x2="16" y1="12" y2="12" />
+</symbol>
+<symbol id="i-copy" viewBox="0 0 24 24">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</symbol></svg>
   <a class="skip" href="#main">К содержанию</a>
-  <header class="site-head wrap">
-    <a class="brand" href="./" aria-label="Woodlife, главная"><span class="mark" aria-hidden="true"></span><strong>woodlife<span>.</span></strong></a>
-    <nav aria-label="Разделы сайта"><a href="#solutions">Решения</a><a href="#projects">Работы</a><a href="#process">Как работаем</a></nav>
-    <a class="tracking-link" href="#tracking">Статус заказа <span aria-hidden="true">↗</span></a>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <a class="wordmark" href="./" aria-label="Woodlife, главная">Woodlife</a>
+      <span class="demo-label" hidden>Демо</span>
+      <nav id="site-nav" aria-label="Разделы сайта">
+        <a href="#solutions">Каталог</a>
+        <a href="#projects">Наши работы</a>
+        <a href="#process">Как работаем</a>
+        <a href="#tracking">Статус заказа</a>
+        <a href="#brief" class="nav-mobile">Обсудить проект</a>
+      </nav>
+      <button class="saved-link" type="button" aria-label="Открыть избранное"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span id="saved-count" hidden></span></button>
+      <a class="head-contact" href="#brief">Обсудить проект <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+      <button class="nav-mobile menu" type="button" aria-label="Меню" aria-controls="site-nav" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+    </div>
   </header>
   <main id="main">
-    <section class="hero wrap" aria-labelledby="headline">
-      <div class="hero-copy">
-        <p class="location"><span aria-hidden="true"></span> Саратов и Энгельс</p>
-        <h1 id="headline">Мебель<br>точно <em>под вас.</em></h1>
-        <p class="hero-lead">Кухни и встроенная мебель по вашим размерам. От первого замера до последней ручки.</p>
-        <div class="actions"><a class="button gold" href="#solutions">Подобрать решение <span aria-hidden="true">↗</span></a><a class="subtle-link" href="#brief">Уже знаю, что нужно</a></div>
-        <p class="hero-note">Замер и дизайн-проект бесплатно</p>
+    <section class="hero" aria-labelledby="headline">
+      <picture>
+        <source media="(max-width: 660px)" srcset="assets/woodlife/kitchen-phone.webp">
+        <img src="assets/woodlife/kitchen-panorama.webp" alt="Кухня с деревянными фасадами, каменной столешницей и островом" fetchpriority="high">
+      </picture>
+      <div class="wrap hero-inner">
+        <h1 id="headline">Кухни и мебель<br><em>по вашим меркам</em></h1>
+        <p>Проектируем и устанавливаем в Саратове и Энгельсе. <br>Замер и дизайн-проект бесплатно.</p>
+        <a class="button gold" href="#solutions">Подобрать решение <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
       </div>
-      <figure class="hero-media">
-        <picture><source srcset="assets/woodlife/studio-kitchen.webp" type="image/webp"><img src="assets/woodlife/archive-01.jpg" alt="Кухня с деревянными фасадами и островом" fetchpriority="high"></picture>
-        <figcaption>Визуализация интерьера</figcaption>
-        <a class="hero-detail" href="#brief"><span class="detail-grain" aria-hidden="true"></span><span><strong>Выберите фактуру</strong><small>В конструкторе проекта</small></span><i aria-hidden="true">↗</i></a>
-      </figure>
+      <div class="wrap hero-base">
+        <a href="#projects">Смотреть работы <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+        <span>Визуализация интерьера</span>
+      </div>
     </section>
-
     <section class="catalog wrap" id="solutions" aria-labelledby="catalog-heading">
-      <div id="furniture" class="section-head catalog-heading"><div><h2 id="catalog-heading">С чего начнём?</h2><p>Выберите свою задачу. Подходящий вариант сразу откроется в конструкторе.</p></div><a class="subtle-link" href="#brief">Описать свою задачу</a></div>
-      <div id="catalog-filters" class="choices catalog-filters" role="group" aria-label="Направления"></div>
+      <div id="furniture" class="section-head catalog-heading">
+        <h2 id="catalog-heading" tabindex="-1">Идеи для дома</h2>
+        <div id="catalog-filters" role="group" aria-label="Направления"></div>
+      </div>
       <div id="catalog-list" class="catalog-list"></div>
-      <noscript><p>Чтобы увидеть решения и открыть конструктор, включите JavaScript. Примеры работ есть <a href="https://t.me/Woodlife164">в Telegram</a>.</p></noscript>
+      <div id="empty-saved" hidden>
+        <h3>Здесь появятся ваши идеи</h3>
+        <p>Нажмите на сердце рядом с понравившимся интерьером. Подборка сохранится в этом браузере.</p>
+        <button type="button" class="button ink">Смотреть все идеи</button>
+      </div>
+      <div class="catalog-end"><span>В каталоге представлены визуализации интерьеров.</span><a href="#brief" id="custom-idea">У меня своя задача <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
+      <noscript>Для подбора включите JavaScript или <a href="https://t.me/Woodlife164">посмотрите проекты в Telegram</a>.</noscript>
     </section>
-
+    <dialog id="idea" aria-labelledby="idea-title">
+      <button type="button" class="close-idea" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      <div class="idea-inner">
+        <img id="idea-photo" alt="">
+        <div class="idea-copy">
+          <h2 id="idea-title"></h2>
+          <p id="idea-description"></p>
+          <details><summary>Что пригодится на замере</summary><p id="idea-prep"></p></details>
+          <a id="idea-proof" class="subtle-link"></a>
+          <div class="idea-actions">
+            <button type="button" class="button ink" id="idea-pick">Хочу похожее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+            <button type="button" class="save-idea" id="idea-save"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <section class="brief-zone" id="brief" aria-labelledby="brief-heading">
       <div class="wrap">
-        <div class="section-head"><h2 id="brief-heading" tabindex="-1">Соберите проект.</h2><p>Размеры можно добавить позже. На первом разговоре уточним задачу и договоримся о следующем шаге.</p></div>
+        <div class="section-head"><h2 id="brief-heading" tabindex="-1">Обсудим ваш проект?</h2><p>Расскажите, что нужно. Размеры и материалы можно уточнить с дизайнером.</p></div>
         <div class="brief-grid">
           <div class="plan" id="project-plan" data-finish="oak">
-            <div class="plan-header"><span id="plan-kind">Кухня</span><span>Схема проекта</span></div>
+            <img id="brief-photo" alt="">
+            <span class="photo-caption">Идея · визуализация</span><button type="button" class="view-plan" hidden>Показать схему</button><div class="sketch" hidden><div class="plan-header"><span id="plan-kind">Кухня</span><span>Эскиз сверху</span></div>
             <div class="drawing" aria-hidden="true">
               <svg viewBox="0 0 360 245" fill="none">
                 <path class="plan-wall" d="M56 202V42h248v160"></path>
@@ -54,14 +166,16 @@
               </svg>
             </div>
             <div class="plan-footer"><span id="plan-layout">Угловая</span><span id="plan-finish">Тёплый дуб</span></div>
-            <p class="plan-help">Схема для обсуждения. Точный чертёж подготовим после замера.</p>
+            <p class="plan-help">Планировка условная. Точный чертёж подготовим после замера.</p></div>
           </div>
           <form id="brief-form" class="brief-form">
             <div class="selected-solution" id="selected-solution" hidden>
-              <div><strong id="selected-solution-title"></strong><p id="selected-solution-prep"></p></div>
-              <a class="subtle-link" href="#solutions">Выбрать другое</a>
-              <button type="button" class="subtle-link" id="clear-solution">Убрать из брифа</button>
+              <strong id="selected-solution-title"></strong>
+              <a class="subtle-link" href="#solutions">Сменить идею</a>
             </div>
+            <details id="settings">
+              <summary><span id="settings-summary"></span><span class="edit-settings">Изменить <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span></summary>
+              <div class="settings-content">
             <fieldset><legend>Что нужно изготовить?</legend><div class="choices" id="product-choices">
               <label><input type="radio" name="product" value="kitchen" checked><span>Кухня</span></label>
               <label><input type="radio" name="product" value="wardrobe"><span>Шкаф / гардеробная</span></label>
@@ -74,19 +188,27 @@
               <label><input type="radio" name="finish" value="graphite"><span><i class="swatch graphite"></i>Графит</span></label>
             </div></fieldset>
             <div class="field-pair"><label><span id="size-label">Ширина, см</span> <small>необязательно</small><input type="number" name="width" min="30" max="2000" step="1" placeholder="Например, 300"></label><label>Когда удобно начать?<select name="timing"><option value="">Пока прицениваюсь</option><option>В ближайший месяц</option><option>Через 1–3 месяца</option><option>Позже</option></select></label></div>
-            <details class="brief-details"><summary>Добавить пожелания или ссылку на фото</summary><label>Пожелания<textarea name="note" rows="3" maxlength="1600" placeholder="Например, скрыть трубы и оставить место для техники"></textarea></label></details>
-            <div class="field-pair"><label>Ваше имя<input name="name" autocomplete="given-name" maxlength="80" required></label><label>Телефон или Telegram<input name="contact" autocomplete="off" maxlength="80" placeholder="+7… или @имя" required></label></div>
-            <label class="consent"><input type="checkbox" name="consent" required>Можно связаться со мной по этому проекту</label>
-            <button type="submit" class="button gold" id="brief-submit">Отправить бриф <span aria-hidden="true">↗</span></button>
+            </div></details>
+            <label id="comment">Что важно учесть? <small>необязательно</small><textarea name="note" rows="2" maxlength="1600" placeholder="Например, в нише есть розетка. Можно добавить ссылку на фото."></textarea></label>
+            <div class="field-pair" id="client-data"><label>Ваше имя<input name="name" autocomplete="given-name" maxlength="80" required></label><label>Телефон или Telegram<input name="contact" autocomplete="off" maxlength="80" placeholder="+7… или @имя" required></label></div>
+            <p id="demo-notice" hidden>Демо-заявка сохранится только в этом браузере. В мастерскую она не поступит.</p><label class="consent"><input type="checkbox" name="consent" required>Можно связаться со мной по этому проекту</label>
+            <button type="submit" class="button gold" id="brief-submit">Отправить заявку <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
             <p class="form-message" id="brief-message" role="status" hidden></p>
-            <div class="form-alternatives"><button type="button" class="subtle-link" id="copy-brief">Скопировать бриф</button><button type="button" class="subtle-link" id="share-brief">Поделиться подборкой</button><a class="subtle-link" href="https://vk.ru/mebelsaratovelgels">Открыть ВК</a></div>
+            <div class="form-alternatives"><button type="button" class="subtle-link" id="copy-brief"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Скопировать проект</button><button type="button" class="subtle-link" id="share-brief"><svg class="icon" aria-hidden="true"><use href="#i-link-2"></use></svg> Поделиться</button><a class="subtle-link" href="https://vk.ru/mebelsaratovelgels">Открыть ВК</a></div>
           </form>
+          <div class="confirmation" id="confirmation" tabindex="-1" hidden>
+            <h3 id="sent-title"></h3><p id="sent-detail"></p>
+            <button type="button" id="copy-code" class="button outline"><span></span><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg></button>
+            <p id="code-status" role="status"></p>
+            <div><a href="#tracking" id="check-now">Проверить статус</a><a href="desk.html" id="demo-desk" hidden>Открыть демо-кабинет</a></div>
+            <button class="subtle-link" id="another" type="button">Создать ещё одну заявку</button>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="projects wrap" id="projects">
-      <div class="section-head"><h2>Работы Woodlife.</h2><a class="subtle-link" href="https://t.me/Woodlife164">Больше работ в Telegram <span aria-hidden="true">↗</span></a></div>
+      <div class="section-head"><h2>Работы Woodlife</h2><a class="subtle-link" href="https://t.me/Woodlife164">Больше работ в Telegram <span aria-hidden="true">↗</span></a></div>
       <div class="projects-grid">
         <article class="project" id="case-kitchen"><img src="assets/woodlife/case-graphite.webp" alt="Готовая кухня с графитовыми фасадами и древесной вставкой" decoding="async"><h3>Графит и тёплый дуб</h3><p>Три линии фасадов в компактной кухне. Верх и низ из AGT, центральный ряд с древесной фактурой Kronospan.</p><a class="subtle-link" href="#brief" data-preset="kitchen">Обсудить свою кухню <span aria-hidden="true">↗</span></a></article>
         <article class="project" id="case-wardrobe"><img src="assets/woodlife/case-wardrobes.webp" alt="Светлая встроенная мебель Woodlife" decoding="async"><h3>Шкафы в общей нише</h3><p>Два шкафа заняли всю нишу. Светлые фасады связывают их в одну плоскость.</p><a class="subtle-link" href="#brief" data-preset="wardrobe">Обсудить свою нишу <span aria-hidden="true">↗</span></a></article>
@@ -95,7 +217,7 @@
     </section>
 
     <section class="process wrap" id="process">
-      <h2>От замера до монтажа.</h2>
+      <h2>От замера до монтажа</h2>
       <ol><li><h3>Замер</h3><p>Смотрим помещение, проверяем углы, ниши и коммуникации.</p></li><li><h3>Дизайн-проект</h3><p>Согласуем планировку, фасады и наполнение. Уточняем смету и сроки.</p></li><li><h3>Производство</h3><p>Готовим мебель по согласованному проекту и назначаем монтаж.</p></li><li><h3>Монтаж</h3><p>Привозим, собираем и проверяем, как всё работает на месте.</p></li></ol>
     </section>
 
@@ -106,9 +228,6 @@
       </div>
     </section>
   </main>
-  <footer class="footer wrap"><a class="brand" href="./"><span class="mark" aria-hidden="true"></span><strong>woodlife<span>.</span></strong></a><p>Саратов и Энгельс</p><div><a href="https://vk.ru/mebelsaratovelgels">ВКонтакте</a><a href="https://t.me/Woodlife164">Telegram</a><a href="desk.html">Вход для команды</a></div></footer>
+  <footer class="footer wrap"><a class="wordmark" href="./">Woodlife</a><p>Саратов и Энгельс</p><div><a href="https://vk.ru/mebelsaratovelgels">ВКонтакте</a><a href="https://t.me/Woodlife164">Telegram</a><a href="desk.html">Вход для команды</a></div></footer>
 </body>
 </html>
-
-
-

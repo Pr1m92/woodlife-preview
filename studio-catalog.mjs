@@ -1,89 +1,136 @@
 import { directions, solutions } from "./studio-solutions.mjs";
 
-const shapes = {
-  "compact-kitchen": "M9 15h55v39H9z M9 15h55v15H9z M23 15v15m15-15v15m13-15v15 M42 20h6v5h-6z",
-  "kitchen-window": "M9 16h55v38H9z M9 16h55v12H9z M9 28h12v26H9z M52 28h12v26H52z M25 10h22m-22 3h22",
-  "wardrobe-niche": "M9 11v46m55-46v46 M14 13h45v40H14z M31 13v40m13-40v40 M17 22h11m7 18h6m-6 7h6m6-25h9m-9 13h9",
-  "narrow-hallway": "M9 12h55v40H9z M9 13h55v12H9z M24 13v12m15-12v12m12-12v12 M9 52h14m-14-1 13-13a18 18 0 0 1 4 14",
-  "bathroom-storage": "M16 11h41v45H16z M22 16h29v34H22z M22 34h29 M35 33V21h9v12 m-5 5v9m-4-4h8",
-  "window-workspace": "M9 18h55v19H9z M23 18v19m26-19v19 M9 37v11h14V37m26 0v11h15V37 M23 10h26m-26 3h26 M29 29h14",
-};
+const storageKey = "woodlife_saved_ideas_v1";
+const photo = (id) => "assets/woodlife/" + id + ".webp";
 
-function node(tag, value, className) {
-  const item = document.createElement(tag);
-  if (value) item.textContent = value;
-  if (className) item.className = className;
-  return item;
+function loadSaved() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(ids)) return new Set(ids.filter((id) => Object.hasOwn(solutions, id)));
+  } catch { /* Private browsing can disable storage. */ }
+  return new Set();
 }
 
-function drawing(id) {
-  const figure = node("div", "", "solution-figure");
-  figure.setAttribute("aria-hidden", "true");
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  const path = document.createElementNS(ns, "path");
-  svg.setAttribute("viewBox", "0 0 73 66");
-  path.setAttribute("d", shapes[id]);
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "1.5");
-  path.setAttribute("stroke-linejoin", "round");
-  path.setAttribute("stroke-linecap", "round");
-  svg.append(path);
-  figure.append(svg);
-  return figure;
-}
-
-export function mountCatalog(choose, selectedDirection) {
+export function mountCatalog(choose) {
+  const saved = loadSaved();
   const filters = document.querySelector("#catalog-filters");
   const list = document.querySelector("#catalog-list");
-  const cards = new Map();
-  for (const [id, solution] of Object.entries(solutions)) {
-    const card = node("article", "", "solution");
-    card.id = "solution-" + id;
-    const top = node("div", "", "solution-top");
-    const headings = node("div");
-    headings.append(node("p", solution.problem, "solution-problem"), node("h3", solution.title));
-    top.append(drawing(id), headings);
+  const empty = document.querySelector("#empty-saved");
+  const count = document.querySelector("#saved-count");
+  const modal = document.querySelector("#idea");
+  const saveButton = document.querySelector("#idea-save");
+  const headerSaved = document.querySelector(".saved-link");
+  const buttons = new Map();
+  let active = "all";
+  let current = "";
 
-    const actions = node("div", "", "solution-actions");
-    const pick = node("a", "Попробовать в конструкторе", "button outline");
-    const target = new URL(location.href);
-    for (const key of ["product", "layout", "finish", "width"]) target.searchParams.delete(key);
-    target.searchParams.set("solution", id);
-    target.hash = "brief";
-    pick.href = target.href;
-    pick.setAttribute("aria-label", "Попробовать в конструкторе: " + solution.title);
-    pick.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  function updateSaveButton(button, id) {
+    button.setAttribute("aria-pressed", String(saved.has(id)));
+    button.setAttribute("aria-label", (saved.has(id) ? "Убрать из избранного: " : "В избранное: ") + solutions[id].title);
+  }
+
+  function render(direction) {
+    active = direction;
+    count.hidden = !saved.size;
+    count.textContent = saved.size;
+    headerSaved.setAttribute("aria-label", "Открыть избранное, идей: " + saved.size);
+    for (const [id, button] of buttons) button.setAttribute("aria-pressed", String(active === id));
+    for (const card of list.children) {
+      const id = card.dataset.id;
+      card.hidden = active === "saved" ? !saved.has(id) : active !== "all" && active !== solutions[id].direction;
+      updateSaveButton(card.querySelector(".save-idea"), id);
+    }
+    empty.hidden = active !== "saved" || saved.size > 0;
+  }
+
+  function toggle(id) {
+    if (saved.has(id)) saved.delete(id);
+    else saved.add(id);
+    try { localStorage.setItem(storageKey, JSON.stringify([...saved])); }
+    catch { empty.querySelector("p").textContent = "Сохранённые идеи доступны, пока открыта эта страница."; }
+    render(active);
+    if (modal.open) updateSaveButton(saveButton, current);
+    else if (active === "saved") buttons.get("saved").focus({preventScroll: true});
+  }
+
+  function open(id) {
+    current = id;
+    const idea = solutions[id];
+    document.querySelector("#idea-photo").src = photo(id);
+    document.querySelector("#idea-photo").alt = "Визуализация — " + idea.title;
+    document.querySelector("#idea-title").textContent = idea.title;
+    document.querySelector("#idea-description").textContent = idea.description;
+    document.querySelector("#idea-prep").textContent = idea.prep;
+    const proof = document.querySelector("#idea-proof");
+    proof.hidden = !idea.proof;
+    if (idea.proof) [proof.href, proof.textContent] = idea.proof;
+    modal.querySelector("details").open = false;
+    updateSaveButton(saveButton, id);
+    modal.showModal();
+  }
+
+  for (const [id, label] of Object.entries({ ...directions, saved: "Избранное" })) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = id === "all" ? "Все" : label;
+    if (id === "work") {
+      button.innerHTML = '<span class="long-filter">Рабочие зоны</span><span class="short-filter">Кабинет</span>';
+    }
+    if (id === "saved") {
+      button.setAttribute("aria-label", label);
+      button.innerHTML = '<span class="long-filter">Избранное</span><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>';
+    }
+    button.addEventListener("click", () => render(id));
+    buttons.set(id, button);
+    filters.append(button);
+  }
+
+  const order = ["compact-kitchen", "wardrobe-niche", "window-workspace",
+    "kitchen-window", "narrow-hallway", "bathroom-storage"];
+  for (const id of order) {
+    const idea = solutions[id];
+    const card = document.createElement("article");
+    card.dataset.id = id;
+    card.id = "solution-" + id;
+    card.innerHTML = `
+      <button type="button" class="view-idea" aria-haspopup="dialog">
+        <span class="idea-frame"><img src="${photo(id)}" alt="" loading="lazy"></span>
+        <span class="card-title">${idea.title}<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+        <span class="problem">${idea.problem}</span>
+      </button>
+      <button type="button" class="save-idea"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>
+      <a class="pick-direct" href="?solution=${id}#brief" aria-label="Обсудить проект: ${idea.title}">Обсудить проект</a>`;
+    card.querySelector(".view-idea").addEventListener("click", () => open(id));
+    card.querySelector(".save-idea").addEventListener("click", () => toggle(id));
+    card.querySelector(".pick-direct").addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       choose(id);
     });
-    actions.append(pick);
-    if (solution.proof) {
-      const [href, label] = solution.proof;
-      const link = node("a", label, "subtle-link");
-      link.href = href;
-      actions.append(link);
-    }
-    const prep = node("details");
-    prep.append(node("summary", "Что подготовить к замеру"), node("p", solution.prep));
-    card.append(top, node("p", solution.description, "solution-description"), actions, prep);
-    cards.set(id, card);
+    list.append(card);
   }
-  list.replaceChildren(...cards.values());
-  const choices = new Map();
-  for (const [id, label] of Object.entries(directions)) {
-    const filter = node("button", label);
-    filter.type = "button";
-    filter.addEventListener("click", () => selectDirection(id));
-    choices.set(id, filter);
-  }
-  filters.replaceChildren(...choices.values());
-
-  function selectDirection(direction) {
-    for (const [id, filter] of choices) filter.setAttribute("aria-pressed", String(id === direction));
-    for (const [id, card] of cards) card.hidden = direction !== "all" && solutions[id].direction !== direction;
-  }
-  selectDirection(selectedDirection || "all");
+  saveButton.addEventListener("click", () => toggle(current));
+  document.querySelector("#idea-pick").addEventListener("click", () => {
+    modal.close();
+    choose(current);
+  });
+  document.querySelector("#idea-proof").addEventListener("click", () => modal.close());
+  modal.querySelector(".close-idea").addEventListener("click", () => modal.close());
+  modal.addEventListener("click", (event) => { if (event.target === modal) modal.close(); });
+  modal.addEventListener("close", () => {
+    if (active === "saved" && !saved.has(current)) buttons.get("saved").focus({preventScroll:true});
+  });
+  headerSaved.addEventListener("click", () => {
+    render("saved");
+    document.querySelector("#solutions").scrollIntoView();
+    buttons.get("saved").focus({preventScroll:true});
+  });
+  empty.querySelector("button").addEventListener("click", () => {
+    render("all");
+    buttons.get("all").focus();
+  });
+  document.querySelectorAll('a[href="#solutions"]').forEach((link) => {
+    link.addEventListener("click", () => render("all"));
+  });
+  render("all");
 }
