@@ -68,7 +68,7 @@ function updatePlan() {
   const solution = solutions[solutionId];
   document.querySelector("#selected-solution").hidden = !solution;
   document.querySelector("#selected-solution-title").textContent = solution?.title ?? "";
-  document.querySelector("#selected-solution-prep").textContent = solution ? "К замеру пригодятся: " + solution.prep : "";
+  document.querySelector("#selected-solution-prep").textContent = solution ? solution.prep : "";
   try { localStorage.setItem(draftKey, JSON.stringify({ product, layout, finish, width, timing, solutionId })); }
   catch { /* The form still works without browser storage. */ }
 }
@@ -86,6 +86,20 @@ if (has(solutions, draft.solutionId) && solutions[draft.solutionId].product === 
 buildLayouts(draft.layout || lastLayout);
 updatePlan();
 
+function updateSolutionLink(hash = location.hash) {
+  const target = new URL(location.href);
+  for (const key of ["solution", "product", "layout", "finish", "width"]) target.searchParams.delete(key);
+  if (solutionId) {
+    target.searchParams.set("solution", solutionId);
+    for (const key of ["layout", "finish", "width"]) {
+      const value = form.elements[key]?.value;
+      if (value) target.searchParams.set(key, value);
+    }
+  }
+  target.hash = hash;
+  history.replaceState(null, "", target);
+}
+
 function pickSolution(id) {
   const solution = solutions[id];
   if (form.elements.product.value !== solution.product) form.elements.width.value = "";
@@ -95,9 +109,7 @@ function pickSolution(id) {
   requestId = null;
   briefMessage.hidden = true;
   updatePlan();
-  const target = new URL(location.href);
-  target.hash = "brief";
-  history.replaceState(null, "", target);
+  updateSolutionLink("#brief");
   document.querySelector("#brief").scrollIntoView();
   document.querySelector("#brief-heading").focus({ preventScroll: true });
 }
@@ -106,6 +118,7 @@ document.querySelector("#clear-solution").addEventListener("click", () => {
   solutionId = "";
   requestId = null;
   updatePlan();
+  updateSolutionLink();
   document.querySelector("#brief-heading").focus({ preventScroll: true });
 });
 
@@ -117,6 +130,7 @@ form.addEventListener("input", (event) => {
     buildLayouts();
   }
   updatePlan();
+  if (["product", "layout", "finish", "width"].includes(event.target.name)) updateSolutionLink();
 });
 for (const link of document.querySelectorAll("[data-preset]")) {
   link.addEventListener("click", () => {
@@ -126,6 +140,7 @@ for (const link of document.querySelectorAll("[data-preset]")) {
     requestId = null;
     buildLayouts();
     updatePlan();
+    updateSolutionLink();
   });
 }
 

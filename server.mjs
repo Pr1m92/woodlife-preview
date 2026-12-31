@@ -18,7 +18,7 @@ if (publicUrl && (process.env.WOODLIFE_PASSWORD?.trim().length ?? 0) < 14) {
   throw new Error("Set WOODLIFE_PASSWORD to a unique password of at least 14 characters.");
 }
 const host = publicUrl ? "0.0.0.0" : "127.0.0.1";
-const password = process.env.WOODLIFE_PASSWORD || randomBytes(12).toString("base64url");
+const password = process.env.WOODLIFE_PASSWORD?.trim() || randomBytes(12).toString("base64url");
 const dataDir = resolve(root, process.env.WOODLIFE_DATA_DIR || ".woodlife-data");
 mkdirSync(dataDir, { recursive: true });
 
@@ -275,5 +275,5 @@ createServer(async (req, res) => {
   const base = publicUrl?.origin ?? "http://" + host + ":" + port;
   console.log("Woodlife: " + base);
   console.log("Кабинет: " + base + "/desk.html");
-  if (!process.env.WOODLIFE_PASSWORD) console.log("Пароль для локального сеанса: " + password);
+  if (!process.env.WOODLIFE_PASSWORD?.trim()) console.log("Пароль для локального сеанса: " + password);
 });
