@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
+  <meta name="theme-color" content="#252e26">
+  <title>Woodlife — кухни и мебель на заказ</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="site-head wrap">
+    <a class="brand" href="./" aria-label="Woodlife, главная"><span class="mark" aria-hidden="true"></span><strong>woodlife<span>.</span></strong></a>
+    <nav aria-label="Разделы сайта"><a href="#solutions">Решения</a><a href="#projects">Работы</a><a href="#process">Как работаем</a></nav>
+    <a class="tracking-link" href="#tracking">Статус заказа <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="location"><span aria-hidden="true"></span> Саратов и Энгельс</p>
+        <h1 id="headline">Мебель<br>точно <em>под вас.</em></h1>
+        <p class="hero-lead">Кухни и встроенная мебель по вашим размерам. От первого замера до последней ручки.</p>
+        <div class="actions"><a class="button gold" href="#solutions">Подобрать решение <span aria-hidden="true">↗</span></a><a class="subtle-link" href="#brief">Уже знаю, что нужно</a></div>
+        <p class="hero-note">Замер и дизайн-проект бесплатно</p>
+      </div>
+      <figure class="hero-media">
+        <picture><source srcset="assets/woodlife/studio-kitchen.webp" type="image/webp"><img src="assets/woodlife/archive-01.jpg" alt="Кухня с деревянными фасадами и островом" fetchpriority="high"></picture>
+        <figcaption>Визуализация интерьера</figcaption>
+        <a class="hero-detail" href="#brief"><span class="detail-grain" aria-hidden="true"></span><span><strong>Выберите фактуру</strong><small>В конструкторе проекта</small></span><i aria-hidden="true">↗</i></a>
+      </figure>
+    </section>
+
+    <section class="catalog wrap" id="solutions" aria-labelledby="catalog-heading">
+      <div id="furniture" class="section-head catalog-heading"><div><h2 id="catalog-heading">С чего начнём?</h2><p>Выберите свою задачу. Подходящий вариант сразу откроется в конструкторе.</p></div><a class="subtle-link" href="#brief">Описать свою задачу</a></div>
+      <div id="catalog-filters" class="choices catalog-filters" role="group" aria-label="Направления"></div>
+      <div id="catalog-list" class="catalog-list"></div>
+      <noscript><p>Чтобы увидеть решения и открыть конструктор, включите JavaScript. Примеры работ есть <a href="https://t.me/Woodlife164">в Telegram</a>.</p></noscript>
+    </section>
+
+    <section class="brief-zone" id="brief" aria-labelledby="brief-heading">
+      <div class="wrap">
+        <div class="section-head"><h2 id="brief-heading" tabindex="-1">Соберите проект.</h2><p>Размеры можно добавить позже. На первом разговоре уточним задачу и договоримся о следующем шаге.</p></div>
+        <div class="brief-grid">
+          <div class="plan" id="project-plan" data-finish="oak">
+            <div class="plan-header"><span id="plan-kind">Кухня</span><span>Схема проекта</span></div>
+            <div class="drawing" aria-hidden="true">
+              <svg viewBox="0 0 360 245" fill="none">
+                <path class="plan-wall" d="M56 202V42h248v160"></path>
+                <g id="plan-shape"></g>
+                <path class="plan-measure" d="M56 223v-12m248 12v-12M56 217h248"></path>
+                <text x="180" y="238" text-anchor="middle" id="plan-size">размер после замера</text>
+              </svg>
+            </div>
+            <div class="plan-footer"><span id="plan-layout">Угловая</span><span id="plan-finish">Тёплый дуб</span></div>
+            <p class="plan-help">Схема для обсуждения. Точный чертёж подготовим после замера.</p>
+          </div>
+          <form id="brief-form" class="brief-form">
+            <div class="selected-solution" id="selected-solution" hidden>
+              <div><strong id="selected-solution-title"></strong><p id="selected-solution-prep"></p></div>
+              <a class="subtle-link" href="#solutions">Выбрать другое</a>
+              <button type="button" class="subtle-link" id="clear-solution">Убрать из брифа</button>
+            </div>
+            <fieldset><legend>Что нужно изготовить?</legend><div class="choices" id="product-choices">
+              <label><input type="radio" name="product" value="kitchen" checked><span>Кухня</span></label>
+              <label><input type="radio" name="product" value="wardrobe"><span>Шкаф / гардеробная</span></label>
+              <label><input type="radio" name="product" value="built-in"><span>Другая мебель</span></label>
+            </div></fieldset>
+            <fieldset><legend>Какая форма подходит?</legend><div class="choices" id="layout-choices"></div></fieldset>
+            <fieldset><legend>Какая фактура ближе?</legend><div class="choices finishes">
+              <label><input type="radio" name="finish" value="oak" checked><span><i class="swatch oak"></i>Дуб</span></label>
+              <label><input type="radio" name="finish" value="milk"><span><i class="swatch milk"></i>Молочный</span></label>
+              <label><input type="radio" name="finish" value="graphite"><span><i class="swatch graphite"></i>Графит</span></label>
+            </div></fieldset>
+            <div class="field-pair"><label><span id="size-label">Ширина, см</span> <small>необязательно</small><input type="number" name="width" min="30" max="2000" step="1" placeholder="Например, 300"></label><label>Когда удобно начать?<select name="timing"><option value="">Пока прицениваюсь</option><option>В ближайший месяц</option><option>Через 1–3 месяца</option><option>Позже</option></select></label></div>
+            <details class="brief-details"><summary>Добавить пожелания или ссылку на фото</summary><label>Пожелания<textarea name="note" rows="3" maxlength="1600" placeholder="Например, скрыть трубы и оставить место для техники"></textarea></label></details>
+            <div class="field-pair"><label>Ваше имя<input name="name" autocomplete="given-name" maxlength="80" required></label><label>Телефон или Telegram<input name="contact" autocomplete="off" maxlength="80" placeholder="+7… или @имя" required></label></div>
+            <label class="consent"><input type="checkbox" name="consent" required>Можно связаться со мной по этому проекту</label>
+            <button type="submit" class="button gold" id="brief-submit">Отправить бриф <span aria-hidden="true">↗</span></button>
+            <p class="form-message" id="brief-message" role="status" hidden></p>
+            <div class="form-alternatives"><button type="button" class="subtle-link" id="copy-brief">Скопировать бриф</button><button type="button" class="subtle-link" id="share-brief">Поделиться подборкой</button><a class="subtle-link" href="https://vk.ru/mebelsaratovelgels">Открыть ВК</a></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="projects wrap" id="projects">
+      <div class="section-head"><h2>Готовые решения.</h2><a class="subtle-link" href="https://t.me/Woodlife164">Больше работ в Telegram <span aria-hidden="true">↗</span></a></div>
+      <div class="projects-grid">
+        <article class="project" id="case-kitchen"><img src="assets/woodlife/case-graphite.webp" alt="Готовая кухня с графитовыми фасадами и древесной вставкой" decoding="async"><h3>Графит и тёплый дуб</h3><p>Три линии фасадов в компактной кухне. Верх и низ из AGT, центральный ряд с древесной фактурой Kronospan.</p><a class="subtle-link" href="#brief" data-preset="kitchen">Обсудить свою кухню <span aria-hidden="true">↗</span></a></article>
+        <article class="project" id="case-wardrobe"><img src="assets/woodlife/case-wardrobes.webp" alt="Светлая встроенная мебель Woodlife" decoding="async"><h3>Шкафы в общей нише</h3><p>Два шкафа заняли всю нишу. Светлые фасады связывают их в одну плоскость.</p><a class="subtle-link" href="#brief" data-preset="wardrobe">Обсудить свою нишу <span aria-hidden="true">↗</span></a></article>
+      </div>
+      <a class="story-link" href="https://t.me/Woodlife164/212"><span>Из мастерской</span><strong>Как собирали П‑образную кухню с заходом на окно</strong><i aria-hidden="true">↗</i></a>
+    </section>
+
+    <section class="process wrap" id="process">
+      <h2>От замера до монтажа.</h2>
+      <ol><li><h3>Замер</h3><p>Смотрим помещение, проверяем углы, ниши и коммуникации.</p></li><li><h3>Дизайн-проект</h3><p>Согласуем планировку, фасады и наполнение. Уточняем смету и сроки.</p></li><li><h3>Производство</h3><p>Готовим мебель по согласованному проекту и назначаем монтаж.</p></li><li><h3>Монтаж</h3><p>Привозим, собираем и проверяем, как всё работает на месте.</p></li></ol>
+    </section>
+
+    <section class="tracking" id="tracking">
+      <div class="wrap tracking-grid">
+        <div><h2>Где мой заказ?</h2><p>Введите код, который вам отправил управляющий.</p></div>
+        <form id="tracking-form"><label>Код заказа<input name="code" required maxlength="80" autocomplete="off" placeholder="WL-…"></label><button class="button gold" type="submit">Посмотреть статус</button><div id="tracking-result" role="status" hidden></div></form>
+      </div>
+    </section>
+  </main>
+  <footer class="footer wrap"><a class="brand" href="./"><span class="mark" aria-hidden="true"></span><strong>woodlife<span>.</span></strong></a><p>Саратов и Энгельс</p><div><a href="https://vk.ru/mebelsaratovelgels">ВКонтакте</a><a href="https://t.me/Woodlife164">Telegram</a><a href="desk.html">Вход для команды</a></div></footer>
+</body>
+</html>
+
+
+
