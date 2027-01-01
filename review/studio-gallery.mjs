@@ -1,6 +1,7 @@
+import "./studio-nav.mjs";
 import { styles, scenes, sceneById } from "./studio-scenes.mjs";
-import { solutions } from "./studio-solutions.mjs";
-import { mountCatalog } from "./studio-catalog.mjs";
+import { solutions } from "./studio-solutions.mjs?v=rooms3";
+import { mountCatalog } from "./studio-catalog.mjs?v=rooms3";
 
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
@@ -96,6 +97,8 @@ function render(item) {
   }
   catalog.select(scene.id);
   $("#discuss").href = project(task, item);
+  $("#discuss").firstChild.textContent = task ? "Обсудить проект " : "Хочу такую кухню ";
+  for (const link of document.querySelectorAll('.site-head a[href$="#brief"]')) link.href = project(task, item);
   $("#copy-fallback").hidden = true;
   $("#copy-scene").lastChild.textContent = " Поделиться";
   const url = new URL(location.href);
@@ -106,16 +109,20 @@ function render(item) {
 }
 
 function route() {
-  const hash = location.hash;
-  const showStyles = !["#solutions", "#saved"].includes(hash);
+  const [routeName, category] = location.hash.slice(1).split("/");
+  const section = ["rooms", "items", "solutions", "saved"].includes(routeName) ? routeName : "styles";
+  const showStyles = section === "styles";
   $("#styles").hidden = !showStyles;
   $("#solutions").hidden = showStyles;
-  for (const link of document.querySelectorAll(".gallery-head nav a")) {
-    if (link.hash === (showStyles ? "#styles" : hash)) link.setAttribute("aria-current", "page");
+  for (const link of document.querySelectorAll(".browse-nav a, .site-head .saved-link")) {
+    if (link.hash === "#" + section) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  document.body.dataset.theme = "neutral";
-  catalog.render(hash === "#saved" ? "saved" : "all");
+  if (!showStyles) {
+    document.body.dataset.theme = "neutral";
+    for (const link of document.querySelectorAll('.site-head a[href$="#brief"]')) link.href = "./#brief";
+  }
+  catalog.selectSection(section, category);
   if (showStyles) render(scene);
   window.scrollTo({top:0, behavior:"instant"});
 }

@@ -6,9 +6,9 @@
   <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
   <meta name="theme-color" content="#252e26">
   <title>Вдохновение — кухни и мебель Woodlife</title>
-  <link rel="stylesheet" href="studio.css?v=styles2">
-  <link rel="stylesheet" href="studio-gallery.css">
-  <script type="module" src="studio-gallery.mjs"></script>
+  <link rel="stylesheet" href="studio.css?v=rooms3">
+  <link rel="stylesheet" href="studio-gallery.css?v=rooms3">
+  <script type="module" src="studio-gallery.mjs?v=rooms3"></script>
 </head>
 <body class="showroom gallery" data-theme="scandi">
 
@@ -89,16 +89,30 @@ SOFTWARE.
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
 </symbol></svg>
   <a class="skip" href="#main">К содержанию</a>
-  <header class="gallery-head wrap">
-    <a class="wordmark" href="./" aria-label="Woodlife, главная">Woodlife</a>
-    <nav aria-label="Подбор мебели">
-      <a href="#styles">По стилю</a>
-      <a href="#solutions">По задаче</a>
-      <a class="saved-link" href="#saved"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> Избранное <span id="saved-count" hidden></span></a>
-    </nav>
-    <a href="./" class="exit"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg><span>На главную</span></a>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <a class="wordmark" href="./" aria-label="Woodlife, главная">Woodlife</a>
+      <span class="demo-label" hidden>Демо</span>
+      <nav id="site-nav" aria-label="Разделы сайта">
+        <a href="#rooms">Каталог</a>
+        <a href="#styles">Вдохновение</a>
+        <a href="./#projects">Наши работы</a>
+        <a href="./#process">Как работаем</a>
+        <a href="./#tracking">Статус заказа</a>
+        <a href="./#brief" class="nav-mobile">Обсудить проект</a>
+      </nav>
+      <a class="saved-link" href="#saved" aria-label="Открыть избранное"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span id="saved-count" hidden></span></a>
+      <a class="head-contact" href="./#brief">Обсудить проект <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+      <button class="nav-mobile menu" type="button" aria-label="Меню" aria-controls="site-nav" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+    </div>
   </header>
   <main id="main">
+    <nav class="browse-nav wrap" aria-label="Подбор мебели">
+      <a href="#rooms">По комнате</a>
+      <a href="#items">По предмету</a>
+      <a href="#solutions">По задаче</a>
+      <a href="#styles">По стилю</a>
+    </nav>
     <section id="styles" class="wrap studio" aria-label="Каталог вдохновения">
       <div class="tools">
         <h1>Вдохновение</h1>
@@ -141,8 +155,14 @@ SOFTWARE.
     <section class="catalog wrap" id="solutions" hidden aria-labelledby="catalog-heading">
       <div id="furniture" class="section-head catalog-heading">
         <h2 id="catalog-heading" tabindex="-1">Идеи для дома</h2>
+        <div id="item-search" hidden>
+          <input type="search" placeholder="Например, шкаф для вещей" aria-label="Поиск по названию мебели" maxlength="80" autocomplete="off">
+          <button type="button" aria-label="Очистить поиск" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+        </div>
         <div id="catalog-filters" role="group" aria-label="Направления"></div>
       </div>
+      <div id="category-list" role="group" aria-label="Разделы каталога" hidden></div>
+      <p class="no-results" role="status" hidden>Ничего не нашли. Попробуйте «шкаф» или «ящики» либо опишите свою задачу.</p>
       <div id="saved-scenes" class="catalog-list" hidden></div>
       <div id="catalog-list" class="catalog-list"></div>
       <div id="empty-saved" hidden>

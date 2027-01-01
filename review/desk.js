@@ -1,6 +1,7 @@
+import "./studio-nav.mjs";
 import { sceneById } from "./studio-scenes.mjs";
-import { api, finishes, products, sources, stages } from "./studio-shared.mjs";
-import { solutions } from "./studio-solutions.mjs";
+import { api, finishes, products, sources, stages } from "./studio-shared.mjs?v=rooms3";
+import { solutions } from "./studio-solutions.mjs?v=rooms3";
 import { preview } from "./studio-config.mjs";
 
 const $ = (selector) => document.querySelector(selector);
@@ -123,7 +124,7 @@ function orderTable(list) {
   for (const order of list) {
     const row = rows.insertRow();
     const identity = row.insertCell();
-    identity.append(openLink(order), el("span", (products[order.product]?.label ?? order.product) + " · " + (sources[order.source] ?? order.source), "record-meta"));
+    identity.append(openLink(order), el("span", (solutions[order.solutionId]?.title ?? products[order.product]?.label ?? order.product) + " · " + (sources[order.source] ?? order.source), "record-meta"));
     const stage = row.insertCell();
     stage.append(el("span", stages[order.stage], "stage " + order.stage));
     const action = row.insertCell();
@@ -154,7 +155,7 @@ function clientsView(list) {
     const ul = el("ul");
     for (const item of entries) {
       const row = el("li");
-      row.append(openLink(item, products[item.product]?.label ?? item.product), el("span", stages[item.stage], "record-meta"));
+      row.append(openLink(item, solutions[item.solutionId]?.title ?? products[item.product]?.label ?? item.product), el("span", stages[item.stage], "record-meta"));
       ul.append(row);
     }
     const button = el("button", "Все заказы клиента", "subtle-link");
@@ -172,7 +173,7 @@ function render() {
   $("#stat-active").textContent = orders.filter(active).length;
   const term = search.value.trim().toLowerCase();
   let list = orders.filter((order) => (!customerFilter || customerFilter === contactKey(order.contact)) && (
-    !term || [order.name, order.contact, order.code, order.owner, products[order.product]?.label]
+    !term || [order.name, order.contact, order.code, order.owner, products[order.product]?.label, solutions[order.solutionId]?.title, solutions[order.solutionId]?.terms]
       .some((value) => value?.toLowerCase().includes(term)) ||
       (/^[+\d\s()\-]+$/.test(term) && contactKey(order.contact).includes(contactKey(term)))
   ));

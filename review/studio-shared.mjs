@@ -7,9 +7,9 @@ export const stages = {
 };
 
 export const products = {
-  kitchen: { label: "Кухня", layouts: { straight: "Прямая", corner: "Угловая", u: "П‑образная", custom: "Нужен совет" }, default: "custom" },
-  wardrobe: { label: "Шкаф / гардеробная", layouts: { straight: "В нишу", corner: "Угловая", open: "Открытая", custom: "Нужен совет" }, default: "custom" },
-  "built-in": { label: "Другая мебель", layouts: { straight: "Вдоль стены", corner: "В угол", custom: "Обсудим на замере" }, default: "custom" },
+  kitchen: { label: "Кухня", layouts: { single: "Отдельный модуль", straight: "Прямая", corner: "Угловая", u: "П‑образная", custom: "Нужен совет" }, default: "custom" },
+  wardrobe: { label: "Шкаф / гардеробная", layouts: { single: "Отдельно стоящий", straight: "В нишу", corner: "Угловая", open: "Открытая", custom: "Нужен совет" }, default: "custom" },
+  "built-in": { label: "Другая мебель", layouts: { single: "Отдельное изделие", straight: "Вдоль стены", corner: "В угол", custom: "Обсудим на замере" }, default: "custom" },
 };
 
 export const finishes = { oak: "Тёплый дуб", milk: "Молочный", graphite: "Графит" };

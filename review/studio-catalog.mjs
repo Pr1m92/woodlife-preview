@@ -1,4 +1,4 @@
-import { directions, solutions } from "./studio-solutions.mjs";
+import { directions, solutions, rooms, groups } from "./studio-solutions.mjs?v=rooms3";
 
 import { favoritesKey, readFavorites, sceneById } from "./studio-scenes.mjs";
 
@@ -17,7 +17,50 @@ export function mountCatalog(choose, styleForTask) {
   const saveButton = document.querySelector("#idea-save");
   const title = document.querySelector("#catalog-heading");
   const buttons = new Map();
+  const categories = document.querySelector("#category-list");
+  const search = document.querySelector("#item-search");
+  const input = search.querySelector("input");
+  const clear = search.querySelector("button");
+  const noResults = document.querySelector(".no-results");
+  const savedLink = document.querySelector(".saved-link");
   let active = "all";
+  let section = "solutions";
+  let group = "";
+  function normalize(value) {
+    return value.toLowerCase().replaceAll("ё", "е").trim();
+  }
+  function selectSection(page, requested) {
+    section = page;
+    const sets = page === "rooms" ? rooms : page === "items" ? groups : null;
+    group = sets && Object.hasOwn(sets, requested) ? requested : Object.keys(sets || {})[0];
+    categories.hidden = !sets;
+    search.hidden = page !== "items";
+    categories.replaceChildren();
+    input.value = "";
+    list.classList.toggle("pieces", Boolean(sets));
+    if (sets) {
+      for (const [key, [label]] of Object.entries(sets)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.dataset.key = key;
+        button.addEventListener("click", () => {
+          input.value = "";
+          group = key;
+          history.replaceState(null, "", "#" + page + "/" + key);
+          render("all");
+        });
+        categories.append(button);
+      }
+    }
+    render(page === "saved" ? "saved" : "all");
+  }
+  input.addEventListener("input", () => render("all"));
+  clear.addEventListener("click", () => {
+    input.value = "";
+    render("all");
+    input.focus();
+  });
   let current = "";
 
   function updateSaveButton(button, id) {
@@ -30,11 +73,25 @@ export function mountCatalog(choose, styleForTask) {
     count.hidden = !saved.size;
     count.textContent = saved.size;
     if (sceneId) updateSaveButton(like, sceneId);
-    title.textContent = active === "saved" ? "Избранное" : "Идеи для дома";
+    savedLink.setAttribute("aria-label", "Открыть избранное, идей: " + saved.size);
+    title.textContent = ({ rooms: "Мебель по комнатам", items: "Что вам нужно?", saved: "Избранное" })[section] || "Идеи для дома";
     document.querySelector(".catalog-end span").textContent = active === "saved"
       ? "Подборка хранится в этом браузере."
       : "Для этих решений показаны визуализации.";
-    filters.hidden = active === "saved";
+    filters.hidden = section !== "solutions";
+    const words = normalize(input.value).split(/\s+/).filter(Boolean);
+    clear.hidden = !input.value;
+    for (const button of categories.children) {
+      button.setAttribute("aria-pressed", String(!words.length && button.dataset.key === group));
+    }
+    const selected = section === "rooms" ? rooms[group] : section === "items" ? groups[group] : null;
+    const sortKey = selected && !words.length ? section + group : "all";
+    if (list.dataset.sort !== sortKey) {
+      const ids = sortKey === "all" ? Object.keys(solutions) : selected.slice(1);
+      list.prepend(...ids.map(id => document.getElementById("solution-" + id)));
+      list.dataset.sort = sortKey;
+    }
+    let visible = 0;
     savedScenes.replaceChildren();
     if (active === "saved") {
       for (const id of saved) {
@@ -53,9 +110,17 @@ export function mountCatalog(choose, styleForTask) {
     for (const [id, button] of buttons) button.setAttribute("aria-pressed", String(active === id));
     for (const card of list.children) {
       const id = card.dataset.id;
-      card.hidden = active === "saved" ? !saved.has(id) : active !== "all" && active !== solutions[id].direction;
+      const item = solutions[id];
+      if (active === "saved") card.hidden = !saved.has(id);
+      else if (words.length) {
+        const terms = normalize([item.title, item.hint, item.terms, item.problem].join(" "));
+        card.hidden = !words.every(word => terms.includes(word));
+      } else if (selected) card.hidden = !selected.includes(id);
+      else card.hidden = !item.direction || (active !== "all" && active !== item.direction);
+      if (!card.hidden) visible++;
       updateSaveButton(card.querySelector(".save-idea"), id);
     }
+    noResults.hidden = !words.length || visible > 0;
     empty.hidden = active !== "saved" || saved.size > 0;
   }
 
@@ -75,6 +140,7 @@ export function mountCatalog(choose, styleForTask) {
     document.querySelector("#idea-photo").src = photo(id);
     document.querySelector("#idea-photo").alt = "Визуализация — " + idea.title;
     document.querySelector("#idea-title").textContent = idea.title;
+    document.querySelector("#idea-pick").firstChild.textContent = idea.hint ? "Обсудить заказ " : "Хочу похожее ";
     document.querySelector("#idea-description").textContent = idea.description;
     document.querySelector("#idea-prep").textContent = idea.prep;
     const proof = document.querySelector("#idea-proof");
@@ -103,9 +169,7 @@ export function mountCatalog(choose, styleForTask) {
     filters.append(button);
   }
 
-  const order = ["compact-kitchen", "wardrobe-niche", "window-workspace",
-    "kitchen-window", "narrow-hallway", "bathroom-storage"];
-  for (const id of order) {
+  for (const id of Object.keys(solutions)) {
     const idea = solutions[id];
     const card = document.createElement("article");
     card.dataset.id = id;
@@ -114,7 +178,7 @@ export function mountCatalog(choose, styleForTask) {
       <button type="button" class="view-idea" aria-haspopup="dialog">
         <span class="idea-frame"><img src="${photo(id)}" alt="" loading="lazy"></span>
         <span class="card-title">${idea.title}<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
-        <span class="problem">${idea.problem}</span>
+        <span class="problem">${idea.hint || idea.problem}</span>
       </button>
       <button type="button" class="save-idea"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>
       <a class="pick-direct" href="./?solution=${id}#brief" aria-label="Обсудить проект: ${idea.title}">Обсудить проект</a>`;
@@ -147,6 +211,6 @@ export function mountCatalog(choose, styleForTask) {
   like.addEventListener("click", () => toggle(sceneId));
   return {
     select(id) { sceneId = id; updateSaveButton(like, id); },
-    render,
+    selectSection,
   };
 }
