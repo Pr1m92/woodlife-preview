@@ -1,7 +1,7 @@
 import "./studio-nav.mjs";
-import { styles, scenes, sceneById } from "./studio-scenes.mjs";
-import { solutions } from "./studio-solutions.mjs?v=rooms3";
-import { mountCatalog } from "./studio-catalog.mjs?v=rooms3";
+import { styles, scenes, sceneById } from "./studio-scenes.mjs?v=words4";
+import { solutions } from "./studio-solutions.mjs?v=words4";
+import { mountCatalog } from "./studio-catalog.mjs?v=words4";
 
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
@@ -72,13 +72,13 @@ function render(item) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     credit.append("Фото · ", link);
-  } else credit.textContent = "Визуализация · создано с помощью ИИ";
+  } else credit.textContent = "Интерьер создан с помощью ИИ";
   const portfolio = document.createElement("a");
   portfolio.href = "./#projects";
   portfolio.textContent = "Смотреть работы Woodlife";
   $(".disclaimer").replaceChildren(item.author
-    ? "Фотографии сторонних интерьеров для вдохновения. "
-    : "Одна планировка в четырёх стилях. Сравните материалы и цвета. ", portfolio);
+    ? "Здесь мы собрали примеры интерьеров с Unsplash. "
+    : "Сравните, как выглядит одна и та же кухня в четырёх стилях. ", portfolio);
   $("#position").textContent = String(byMode[source].indexOf(item)+1).padStart(2, "0") + " / 0" + byMode[source].length;
   $("#style-name").textContent = style.name;
   $("#kind").textContent = task ? solutions[task].title : "Кухни на заказ";
@@ -100,7 +100,7 @@ function render(item) {
   $("#discuss").firstChild.textContent = task ? "Обсудить проект " : "Хочу такую кухню ";
   for (const link of document.querySelectorAll('.site-head a[href$="#brief"]')) link.href = project(task, item);
   $("#copy-fallback").hidden = true;
-  $("#copy-scene").lastChild.textContent = " Поделиться";
+  $("#copy-scene").lastChild.textContent = " Скопировать ссылку";
   const url = new URL(location.href);
   url.searchParams.set("scene", item.id);
   if (task) url.searchParams.set("solution", task);
@@ -135,7 +135,7 @@ $("#copy-scene").addEventListener("click", async () => {
   if (task) url.searchParams.set("solution", task);
   try {
     await navigator.clipboard.writeText(url.href);
-    $("#copy-scene").lastChild.textContent = " Скопировано";
+    $("#copy-scene").lastChild.textContent = " Ссылка скопирована";
   } catch {
     const fallback = $("#copy-fallback");
     fallback.href = fallback.textContent = url.href;

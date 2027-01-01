@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
   <meta name="theme-color" content="#252e26">
-  <title>Вдохновение — кухни и мебель Woodlife</title>
-  <link rel="stylesheet" href="studio.css?v=rooms3">
-  <link rel="stylesheet" href="studio-gallery.css?v=rooms3">
-  <script type="module" src="studio-gallery.mjs?v=rooms3"></script>
+  <title>Каталог мебели и интерьеров Woodlife</title>
+  <link rel="stylesheet" href="studio.css?v=words4">
+  <link rel="stylesheet" href="studio-gallery.css?v=words4">
+  <script type="module" src="studio-gallery.mjs?v=words4"></script>
 </head>
 <body class="showroom gallery" data-theme="scandi">
 
@@ -108,10 +108,10 @@ SOFTWARE.
   </header>
   <main id="main">
     <nav class="browse-nav wrap" aria-label="Подбор мебели">
-      <a href="#rooms">По комнате</a>
-      <a href="#items">По предмету</a>
-      <a href="#solutions">По задаче</a>
-      <a href="#styles">По стилю</a>
+      <a href="#rooms">Комнаты</a>
+      <a href="#items">Мебель</a>
+      <a href="#solutions">Задачи</a>
+      <a href="#styles">Стили</a>
     </nav>
     <section id="styles" class="wrap studio" aria-label="Каталог вдохновения">
       <div class="tools">
@@ -146,7 +146,7 @@ SOFTWARE.
             <button class="subtle-link" type="button" id="copy-scene"><svg class="icon" aria-hidden="true"><use href="#i-link-2"></use></svg> Поделиться</button>
           </div>
           <a id="copy-fallback" hidden></a>
-          <button id="clear-task" type="button" class="subtle-link" hidden>Убрать задачу</button>
+          <button id="clear-task" type="button" class="subtle-link" hidden>Смотреть кухни без привязки к задаче</button>
         </div>
       </div>
       <div id="style-strip" role="group" aria-label="Стиль кухни"></div>
@@ -154,7 +154,7 @@ SOFTWARE.
     </section>
     <section class="catalog wrap" id="solutions" hidden aria-labelledby="catalog-heading">
       <div id="furniture" class="section-head catalog-heading">
-        <h2 id="catalog-heading" tabindex="-1">Идеи для дома</h2>
+        <h2 id="catalog-heading" tabindex="-1">Решения для дома</h2>
         <div id="item-search" hidden>
           <input type="search" placeholder="Например, шкаф для вещей" aria-label="Поиск по названию мебели" maxlength="80" autocomplete="off">
           <button type="button" aria-label="Очистить поиск" hidden><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
@@ -162,16 +162,16 @@ SOFTWARE.
         <div id="catalog-filters" role="group" aria-label="Направления"></div>
       </div>
       <div id="category-list" role="group" aria-label="Разделы каталога" hidden></div>
-      <p class="no-results" role="status" hidden>Ничего не нашли. Попробуйте «шкаф» или «ящики» либо опишите свою задачу.</p>
+      <p class="no-results" role="status" hidden>По этому запросу ничего не нашлось. Попробуйте написать короче, например «шкаф» или «ящики».</p>
       <div id="saved-scenes" class="catalog-list" hidden></div>
       <div id="catalog-list" class="catalog-list"></div>
       <div id="empty-saved" hidden>
-        <h3>Здесь появятся ваши идеи</h3>
-        <p>Нажмите на сердце рядом с понравившимся интерьером. Подборка сохранится в этом браузере.</p>
-        <button type="button" class="button ink">Смотреть все идеи</button>
+        <h3>В избранном пока пусто</h3>
+        <p>Нажмите на сердечко рядом с мебелью или интерьером. Подборка сохранится в этом браузере.</p>
+        <button type="button" class="button ink">Перейти в каталог</button>
       </div>
-      <div class="catalog-end"><span>В каталоге представлены визуализации интерьеров.</span><a href="./?custom=1#brief" id="custom-idea">У меня своя задача <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
-      <noscript>Для подбора включите JavaScript или <a href="https://t.me/Woodlife164">посмотрите проекты в Telegram</a>.</noscript>
+      <div class="catalog-end"><span>Иллюстрации созданы с помощью ИИ.</span><a href="./?custom=1#brief" id="custom-idea">Описать свой заказ <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
+      <noscript>Чтобы открыть каталог, включите JavaScript или <a href="https://t.me/Woodlife164">посмотрите проекты в Telegram</a>.</noscript>
     </section>
     <dialog id="idea" aria-labelledby="idea-title">
       <button type="button" class="close-idea" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
@@ -180,16 +180,16 @@ SOFTWARE.
         <div class="idea-copy">
           <h2 id="idea-title"></h2>
           <p id="idea-description"></p>
-          <details><summary>Что пригодится на замере</summary><p id="idea-prep"></p></details>
+          <details><summary>Что подготовить к замеру</summary><p id="idea-prep"></p></details>
           <a id="idea-proof" class="subtle-link"></a>
-          <a class="subtle-link" href="#styles" id="style-task">Выбрать стиль кухни</a><div class="idea-actions">
-            <button type="button" class="button ink" id="idea-pick">Хочу похожее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+          <a class="subtle-link" id="build-kitchen" href="./?product=kitchen&amp;build=1#brief" hidden>Подобрать шкафы и столешницу</a><a class="subtle-link" href="#styles" id="style-task">Выбрать стиль кухни</a><div class="idea-actions">
+            <button type="button" class="button ink" id="idea-pick">Обсудить проект <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
             <button type="button" class="save-idea" id="idea-save"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>
           </div>
         </div>
       </div>
     </dialog>
-    <dialog id="zoom" aria-label="Интерьер крупно">
+    <dialog id="zoom" aria-label="Увеличенное фото интерьера">
       <button class="close-idea" type="button" aria-label="Закрыть фото"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
       <img alt="">
     </dialog>

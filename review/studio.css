@@ -344,3 +344,40 @@ body:has(dialog[open]) .to-top { display:none; }
   body:has(input:focus,textarea:focus,select:focus) button.to-top { display:none; }
   body button.to-top.near-field { top:calc(10px + env(safe-area-inset-top,0px)); bottom:auto; }
 }
+
+/* Состав заказа */
+#parts { border-bottom:1px solid #fff4; }
+#parts summary { display:flex; gap:12px; align-items:center; justify-content:space-between; list-style:none; padding:2px 0 15px; }
+#parts summary::-webkit-details-marker { display:none; }
+#parts[open] .icon { transform:rotate(180deg); }
+#parts summary > span:first-child { font-weight:600; }
+#parts small, #parts p { display:block; font-size:.87rem; line-height:1.45; color:#e4dece; font-weight:400; }
+#parts-summary { margin-top:4px; }
+#parts[open] #parts-summary { display:none; }
+#parts p { margin-bottom:12px; }
+#parts .edit-settings { font-size:.94rem; }
+.part-row,.parts-footer,.part-row div { display:flex; align-items:center; }
+.part-row,.parts-footer { gap:14px; padding:10px 0; border-top:1px solid #fff3; }
+.part-row img { width:58px; height:58px; object-fit:cover; border-radius:8px; }
+.part-row div { margin-left:auto; }
+.part-row div button { background:#ffffff0b; color:var(--paper); border:1px solid #fff5; width:41px; min-height:41px; border-radius:8px; font-size:1.3rem; }
+.part-row div button:disabled { opacity:.4; cursor:default; }
+.part-row.chosen div .more, .part-row div button:enabled:hover { background:var(--gold); color:var(--ink); }
+.part-row output { width:36px; text-align:center; font-variant-numeric:tabular-nums; }
+.parts-footer { justify-content:space-between; padding-bottom:16px; }
+#parts .button { padding:8px 20px; min-height:42px; width:auto; }
+#reset-parts:disabled { visibility:hidden; }
+#build-kitchen { display:block; margin-top:14px; }
+#idea .subtle-link { text-underline-offset:3px; }
+@media(max-width:600px) {
+  .part-row { gap:9px; font-size:.93rem; }
+  .part-row img { width:48px; height:48px; }
+  #parts .part-row small { display:none; }
+  .part-row output { width:30px; }
+  #parts .edit-settings { gap:4px; font-size:.87rem; }
+  #parts summary { font-size:.93rem; }
+  .hero p br { display:none; }
+}
+@media(max-width:350px) {
+  .part-row img { display:none; }
+}

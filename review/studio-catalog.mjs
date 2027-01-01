@@ -1,6 +1,6 @@
-import { directions, solutions, rooms, groups } from "./studio-solutions.mjs?v=rooms3";
+import { directions, solutions, rooms, groups } from "./studio-solutions.mjs?v=words4";
 
-import { favoritesKey, readFavorites, sceneById } from "./studio-scenes.mjs";
+import { favoritesKey, readFavorites, sceneById } from "./studio-scenes.mjs?v=words4";
 
 const photo = (id) => "assets/woodlife/" + id + ".webp";
 
@@ -73,11 +73,11 @@ export function mountCatalog(choose, styleForTask) {
     count.hidden = !saved.size;
     count.textContent = saved.size;
     if (sceneId) updateSaveButton(like, sceneId);
-    savedLink.setAttribute("aria-label", "Открыть избранное, идей: " + saved.size);
-    title.textContent = ({ rooms: "Мебель по комнатам", items: "Что вам нужно?", saved: "Избранное" })[section] || "Идеи для дома";
+    savedLink.setAttribute("aria-label", "Избранное. Сохранено вариантов: " + saved.size);
+    title.textContent = ({ rooms: "Мебель по комнатам", items: "Какую мебель ищете?", saved: "Избранное" })[section] || "Решения для дома";
     document.querySelector(".catalog-end span").textContent = active === "saved"
       ? "Подборка хранится в этом браузере."
-      : "Для этих решений показаны визуализации.";
+      : "Иллюстрации созданы с помощью ИИ.";
     filters.hidden = section !== "solutions";
     const words = normalize(input.value).split(/\s+/).filter(Boolean);
     clear.hidden = !input.value;
@@ -128,7 +128,7 @@ export function mountCatalog(choose, styleForTask) {
     if (saved.has(id)) saved.delete(id);
     else saved.add(id);
     try { localStorage.setItem(favoritesKey, JSON.stringify([...saved])); }
-    catch { empty.querySelector("p").textContent = "Сохранённые идеи доступны, пока открыта эта страница."; }
+    catch { empty.querySelector("p").textContent = "Браузер не смог сохранить подборку. Она доступна, пока открыта страница."; }
     render(active);
     if (modal.open) updateSaveButton(saveButton, current);
     else if (active === "saved") title.focus({preventScroll: true});
@@ -140,7 +140,7 @@ export function mountCatalog(choose, styleForTask) {
     document.querySelector("#idea-photo").src = photo(id);
     document.querySelector("#idea-photo").alt = "Визуализация — " + idea.title;
     document.querySelector("#idea-title").textContent = idea.title;
-    document.querySelector("#idea-pick").firstChild.textContent = idea.hint ? "Обсудить заказ " : "Хочу похожее ";
+    document.querySelector("#idea-pick").firstChild.textContent = idea.hint ? "Обсудить заказ " : "Обсудить проект ";
     document.querySelector("#idea-description").textContent = idea.description;
     document.querySelector("#idea-prep").textContent = idea.prep;
     const proof = document.querySelector("#idea-proof");
@@ -153,6 +153,17 @@ export function mountCatalog(choose, styleForTask) {
     modal.querySelector("details").open = false;
     updateSaveButton(saveButton, id);
     document.querySelector("#style-task").hidden = idea.product !== "kitchen";
+    const build = document.querySelector("#build-kitchen");
+    build.hidden = idea.product !== "kitchen";
+    const project = new URL("./", location.href);
+    for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+      const value = new URL(location.href).searchParams.get(key);
+      if (value) project.searchParams.set(key, value);
+    }
+    project.searchParams.set("solution", id);
+    project.searchParams.set("build", "1");
+    project.hash = "brief";
+    build.href = project.href;
     modal.showModal();
   }
 
@@ -207,7 +218,7 @@ export function mountCatalog(choose, styleForTask) {
     modal.close();
     styleForTask(current);
   });
-  empty.querySelector("button").addEventListener("click", () => { location.hash = "solutions"; });
+  empty.querySelector("button").addEventListener("click", () => { location.hash = "rooms"; });
   like.addEventListener("click", () => toggle(sceneId));
   return {
     select(id) { sceneId = id; updateSaveButton(like, id); },

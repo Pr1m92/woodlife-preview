@@ -1,7 +1,8 @@
 import "./studio-nav.mjs";
-import { sceneById } from "./studio-scenes.mjs";
-import { api, finishes, products, sources, stages } from "./studio-shared.mjs?v=rooms3";
-import { solutions } from "./studio-solutions.mjs?v=rooms3";
+import { partsText } from "./studio-parts.mjs";
+import { sceneById } from "./studio-scenes.mjs?v=words4";
+import { api, finishes, products, sources, stages } from "./studio-shared.mjs?v=words4";
+import { solutions } from "./studio-solutions.mjs?v=words4";
 import { preview } from "./studio-config.mjs";
 
 const $ = (selector) => document.querySelector(selector);
@@ -15,7 +16,7 @@ const stageFilter = $("#stage-filter");
 const dialog = $("#order-dialog");
 const form = $("#order-form");
 const orderMessage = $("#order-message");
-const headings = { orders: "Заявки и заказы", schedule: "Следующие шаги", clients: "Клиенты" };
+const headings = { orders: "Заявки и заказы", schedule: "План работы", clients: "Клиенты" };
 const stageOptions = { all: "Все этапы", active: "В работе", overdue: "Требуют внимания", ...stages };
 const rubles = new Intl.NumberFormat("ru", { style: "currency", currency: "RUB", maximumFractionDigits: 0 });
 const dates = new Intl.DateTimeFormat("ru", { day: "numeric", month: "short", year: "numeric" });
@@ -30,11 +31,11 @@ let signedIn = false;
 if (preview) {
   const { labelPreview } = await import("./studio-demo.mjs");
   labelPreview();
-  $("#login-panel h1").textContent = "Демо кабинета";
+  $("#login-panel h1").textContent = "Кабинет мастерской";
   const password = $("#login-form").elements.password;
   password.required = false;
   password.closest("label").hidden = true;
-  $("#login-form button").textContent = "Открыть демо";
+  $("#login-form button").textContent = "Открыть демоверсию";
   form.elements.name.readOnly = true;
   form.elements.contact.readOnly = true;
 }
@@ -104,6 +105,11 @@ for (const quick of document.querySelectorAll("[data-stat]")) quick.addEventList
 search.addEventListener("input", () => { customerFilter = ""; render(); });
 stageFilter.addEventListener("change", render);
 
+function solutionTitle(order) {
+  if (order.layout === "single" && order.parts?.includes(",")) return "Мебель для кухни";
+  return solutions[order.solutionId]?.title;
+}
+
 function openLink(order, label = order.name) {
   const button = el("button", label, "record-link");
   button.type = "button";
@@ -115,7 +121,7 @@ function orderTable(list) {
   const scroller = el("div", undefined, "table-scroll");
   const table = el("table", undefined, "order-table");
   const header = table.createTHead().insertRow();
-  for (const title of ["Клиент", "Этап", "Следующий шаг", "Ответственный"]) {
+  for (const title of ["Клиент", "Этап", "Следующий шаг", "Кто отвечает"]) {
     const th = el("th", title);
     th.scope = "col";
     header.append(th);
@@ -124,11 +130,11 @@ function orderTable(list) {
   for (const order of list) {
     const row = rows.insertRow();
     const identity = row.insertCell();
-    identity.append(openLink(order), el("span", (solutions[order.solutionId]?.title ?? products[order.product]?.label ?? order.product) + " · " + (sources[order.source] ?? order.source), "record-meta"));
+    identity.append(openLink(order), el("span", (solutionTitle(order) ?? products[order.product]?.label ?? order.product) + " · " + (sources[order.source] ?? order.source), "record-meta"));
     const stage = row.insertCell();
     stage.append(el("span", stages[order.stage], "stage " + order.stage));
     const action = row.insertCell();
-    action.append(el("span", order.nextAction || (pending(order) ? "Назначить шаг" : "—")));
+    action.append(el("span", order.nextAction || (pending(order) ? "Указать, что сделать дальше" : "—")));
     if (order.nextDate) action.append(el("span", shortDate(order.nextDate), "record-meta record-date" + (late(order) ? " late" : "")));
     if (order.deadline) action.append(el("span", "Срок: " + shortDate(order.deadline), "record-meta record-date"));
     const owner = row.insertCell();
@@ -155,7 +161,7 @@ function clientsView(list) {
     const ul = el("ul");
     for (const item of entries) {
       const row = el("li");
-      row.append(openLink(item, solutions[item.solutionId]?.title ?? products[item.product]?.label ?? item.product), el("span", stages[item.stage], "record-meta"));
+      row.append(openLink(item, solutionTitle(item) ?? products[item.product]?.label ?? item.product), el("span", stages[item.stage], "record-meta"));
       ul.append(row);
     }
     const button = el("button", "Все заказы клиента", "subtle-link");
@@ -173,7 +179,7 @@ function render() {
   $("#stat-active").textContent = orders.filter(active).length;
   const term = search.value.trim().toLowerCase();
   let list = orders.filter((order) => (!customerFilter || customerFilter === contactKey(order.contact)) && (
-    !term || [order.name, order.contact, order.code, order.owner, products[order.product]?.label, solutions[order.solutionId]?.title, solutions[order.solutionId]?.terms]
+    !term || [order.name, order.contact, order.code, order.owner, products[order.product]?.label, solutions[order.solutionId]?.title, solutions[order.solutionId]?.terms, partsText(order.parts)]
       .some((value) => value?.toLowerCase().includes(term)) ||
       (/^[+\d\s()\-]+$/.test(term) && contactKey(order.contact).includes(contactKey(term)))
   ));
@@ -188,8 +194,8 @@ function render() {
   }
   if (!list.length) {
     const box = el("div", undefined, "empty");
-    box.append(el("strong", orders.length ? "Здесь пока нет записей" : "Заявок пока нет"),
-      el("p", orders.length ? "Измените запрос или выберите другой этап." : "Заявки с сайта появятся здесь. Входящую из ВК или Telegram можно создать вручную."));
+    box.append(el("strong", orders.length ? "Ничего не найдено" : "Заявок пока нет"),
+      el("p", orders.length ? "Измените запрос или выберите другой этап." : "Заявки с сайта появятся здесь. Если клиент написал во ВКонтакте или Telegram, добавьте его заявку вручную."));
     records.replaceChildren(box);
   } else {
     records.replaceChildren(...(view === "clients" ? clientsView(list) : [orderTable(list)]));
@@ -206,7 +212,7 @@ async function refresh() {
     render();
   } catch (error) {
     if (signedIn) message(feedback, error.message);
-    else if (!error.message.startsWith("Войдите")) message(loginMessage, error.message + " Для локального запуска используйте npm run serve.");
+    else if (!error.message.startsWith("Войдите")) message(loginMessage, error.message);
   } finally { button.disabled = false; }
 }
 
@@ -239,12 +245,12 @@ $("#close-order").addEventListener("click", () => dialog.close());
 
 function openOrder(order) {
   editing = order;
-  $("#order-heading").textContent = order ? "Карточка заказа" : "Новая заявка";
+  $("#order-heading").textContent = order ? "Заказ" : "Новая заявка";
   form.reset();
   for (const name of formFields) {
     form.elements[name].value = order?.[name] ?? ({
       stage: "lead", product: "kitchen", source: "other", nextAction: "Связаться с клиентом",
-      name: preview ? "Демо-клиент" : "", contact: preview ? "@woodlife_demo" : "",
+      name: preview ? "Пример клиента" : "", contact: preview ? "@woodlife_demo" : "",
     })[name] ?? "";
   }
   const info = $("#brief-info");
@@ -252,8 +258,7 @@ function openOrder(order) {
   info.hidden = !order;
   if (order) {
     info.append(el("strong", order.code));
-    const summary = [products[order.product]?.layouts[order.layout], finishes[order.finish], order.width && order.width + " см", order.timing].filter(Boolean).join(" · ");
-    const solution = solutions[order.solutionId];
+    const summary = [order.layout === "single" && solutionTitle(order) ? "" : products[order.product]?.layouts[order.layout], finishes[order.finish], order.width && order.width + " см", order.timing].filter(Boolean).join(" · ");
     const scene = sceneById(order.sceneId);
     if (scene) {
       const link = el("a", "Открыть интерьер · " + scene.title + " ↗");
@@ -262,7 +267,8 @@ function openOrder(order) {
       link.rel = "noopener";
       info.append(link);
     }
-    for (const line of [solution && "Задача: " + solution.problem + " · " + solution.title, summary, order.attribution && "Кампания: " + order.attribution, order.note]) {
+    const items = partsText(order.parts);
+    for (const line of [solutionTitle(order), items && "В заказе — " + items, summary, order.attribution && "Кампания: " + order.attribution, order.note]) {
       if (line) info.append(el("p", line));
     }
   }
@@ -273,10 +279,10 @@ function openOrder(order) {
 
 $("#copy-code").addEventListener("click", async () => {
   if (!editing) return;
-  const text = "Код заказа Woodlife: " + editing.code + "\nСтатус заказа: " + new URL("./#tracking", location.href);
+  const text = "Ваш код заказа Woodlife — " + editing.code + "\nПроверить статус можно по ссылке " + new URL("./#tracking", location.href);
   try {
     await navigator.clipboard.writeText(text);
-    message(orderMessage, "Код и ссылка скопированы.");
+    message(orderMessage, "Готово! Вставьте код и ссылку в сообщение клиенту.");
   } catch { message(orderMessage, "Код заказа: " + editing.code); }
 });
 
