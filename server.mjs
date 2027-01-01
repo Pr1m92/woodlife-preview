@@ -1,3 +1,4 @@
+import { decodeParts, encodeParts } from "./studio-parts.mjs";
 import { sceneById } from "./studio-scenes.mjs";
 import { createServer } from "node:http";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
@@ -49,6 +50,10 @@ if (!db.prepare("PRAGMA table_info(studio_orders)").all().some(({ name }) => nam
   db.exec("ALTER TABLE studio_orders ADD COLUMN sceneId TEXT NOT NULL DEFAULT ''");
 }
 
+if (!db.prepare("PRAGMA table_info(studio_orders)").all().some(({ name }) => name === "parts")) {
+  db.exec("ALTER TABLE studio_orders ADD COLUMN parts TEXT NOT NULL DEFAULT ''");
+}
+
 const sessions = new Map();
 const limits = new Map();
 const clearExpired = setInterval(() => {
@@ -58,7 +63,7 @@ const clearExpired = setInterval(() => {
 }, 60_000);
 clearExpired.unref();
 
-const files = new Set(["studio-nav.mjs", "inspiration.html", "studio-gallery.css", "studio-gallery.mjs", "studio-scenes.mjs", "index.html", "desk.html", "studio.css", "desk.css", "studio.js", "desk.js", "studio-shared.mjs", "studio-solutions.mjs", "studio-catalog.mjs", "studio-config.mjs", "studio-demo.mjs"]);
+const files = new Set(["studio-parts.mjs", "studio-nav.mjs", "inspiration.html", "studio-gallery.css", "studio-gallery.mjs", "studio-scenes.mjs", "index.html", "desk.html", "studio.css", "desk.css", "studio.js", "desk.js", "studio-shared.mjs", "studio-solutions.mjs", "studio-catalog.mjs", "studio-config.mjs", "studio-demo.mjs"]);
 const contentTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml" };
 
 class RequestError extends Error {
@@ -78,7 +83,7 @@ function date(value) {
   const clean = text(value, 16);
   if (!clean) return "";
   const time = new Date(clean + "T12:00:00Z");
-  requireValue(/^\d{4}-\d{2}-\d{2}$/.test(clean) && Number.isFinite(+time) && time.toISOString().startsWith(clean), "Укажите корректную дату.");
+  requireValue(/^\d{4}-\d{2}-\d{2}$/.test(clean) && Number.isFinite(+time) && time.toISOString().startsWith(clean), "Проверьте дату и введите её ещё раз.");
   return clean;
 }
 function amount(value) {
@@ -109,7 +114,7 @@ function assertSameOrigin(req) {
 }
 async function body(req) {
   assertSameOrigin(req);
-  if (!req.headers["content-type"]?.startsWith("application/json")) throw new RequestError(415, "Ожидается JSON.");
+  if (!req.headers["content-type"]?.startsWith("application/json")) throw new RequestError(415, "Не удалось прочитать форму. Обновите страницу и попробуйте ещё раз.");
   const chunks = [];
   let size = 0;
   let tooLarge = false;
@@ -118,7 +123,7 @@ async function body(req) {
     if (size > 16_384) tooLarge = true;
     if (!tooLarge) chunks.push(chunk);
   }
-  if (tooLarge) throw new RequestError(413, "Слишком большой объём данных.");
+  if (tooLarge) throw new RequestError(413, "Сообщение слишком длинное. Сократите его и попробуйте ещё раз.");
   try {
     const value = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     if (!value || Array.isArray(value) || typeof value !== "object") throw new Error();
@@ -141,7 +146,7 @@ function readContact(value) {
   const name = text(value.name, 80);
   const contact = text(value.contact, 80);
   const product = text(value.product, 30);
-  requireValue(name && contact, "Заполните имя и контакт.");
+  requireValue(name && contact, "Укажите имя и номер телефона или имя пользователя в Telegram.");
   requireValue(has(products, product), "Выберите изделие.");
   return { name, contact, product };
 }
@@ -150,7 +155,7 @@ function readStaffFields(value) {
   const stage = text(value.stage, 30);
   const source = text(value.source, 30);
   requireValue(has(stages, stage), "Выберите этап.");
-  requireValue(has(sources, source), "Выберите источник.");
+  requireValue(has(sources, source), "Укажите, откуда пришла заявка.");
   return {
     ...readContact(value), stage, source,
     nextAction: text(value.nextAction, 180), nextDate: date(value.nextDate),
@@ -175,25 +180,28 @@ async function handleApi(req, res, url) {
   if (method === "POST" && path === "/api/leads") {
     const value = await body(req);
     const requestId = text(value.requestId, 50);
-    requireValue(/^[\da-f-]{32,36}$/i.test(requestId), "Обновите страницу и отправьте бриф ещё раз.");
+    requireValue(/^[\da-f-]{32,36}$/i.test(requestId), "Обновите страницу и отправьте заявку ещё раз.");
     const existing = db.prepare("SELECT code FROM studio_orders WHERE requestId = ?").get(requestId);
     if (existing) return send(res, 200, existing);
     take(req, "leads", 12, 60 * 60_000);
     const contact = readContact(value);
     const digits = contact.contact.replace(/\D/g, "");
-    requireValue(/^@[A-Za-z0-9_]{5,32}$/.test(contact.contact) || (/^[+\d\s()\-]+$/.test(contact.contact) && digits.length >= 10 && digits.length <= 15), "Укажите номер телефона или Telegram в формате @имя.");
+    requireValue(/^@[A-Za-z0-9_]{5,32}$/.test(contact.contact) || (/^[+\d\s()\-]+$/.test(contact.contact) && digits.length >= 10 && digits.length <= 15), "Проверьте номер телефона или укажите имя в Telegram, например @username.");
     requireValue(value.consent === "on", "Подтвердите, что с вами можно связаться.");
     const width = text(value.width, 6);
-    requireValue(!width || (/^\d+$/.test(width) && Number(width) >= 30 && Number(width) <= 2000), "Укажите ширину от 30 до 2000 см.");
-    requireValue(has(products[contact.product].layouts, value.layout), "Выберите форму изделия.");
-    requireValue(has(finishes, value.finish), "Выберите фактуру.");
+    requireValue(!width || (/^\d+$/.test(width) && Number(width) >= 30 && Number(width) <= 2000), "Укажите размер от 30 до 2000 см, без дробной части.");
+    requireValue(has(products[contact.product].layouts, value.layout), "Выберите вариант расположения мебели.");
+    requireValue(has(finishes, value.finish), "Выберите отделку.");
+    const counts = decodeParts(value.parts);
+    requireValue(counts && (contact.product === "kitchen" || !Object.keys(counts).length), "Проверьте, какие части кухни вы выбрали.");
+    const parts = encodeParts(counts);
     const sceneId = text(value.sceneId, 40);
     requireValue(!sceneId || (sceneById(sceneId) && contact.product === "kitchen"), "Уточните стиль кухни.");
     const solutionId = text(value.solutionId, 40);
-    requireValue(!solutionId || (has(solutions, solutionId) && solutions[solutionId].product === contact.product), "Решение не подходит для выбранного изделия.");
+    requireValue(!solutionId || (has(solutions, solutionId) && solutions[solutionId].product === contact.product), "Выберите мебель в каталоге ещё раз.");
     const attribution = ["utm_source", "utm_medium", "utm_campaign"].map((key) => text(value[key], 100)).filter(Boolean).join(" / ");
     const { code } = addOrder({
-      ...contact, requestId, width, solutionId, sceneId, layout: value.layout, finish: value.finish,
+      ...contact, requestId, width, solutionId, sceneId, parts, layout: value.layout, finish: value.finish,
       source: "website", attribution, note: text(value.note, 1600), timing: text(value.timing, 80),
       nextAction: "Связаться с клиентом",
     });
@@ -204,7 +212,7 @@ async function handleApi(req, res, url) {
     const value = await body(req);
     const code = text(value.code, 80).toUpperCase();
     const order = db.prepare("SELECT stage, deadline FROM studio_orders WHERE code = ?").get(code);
-    if (!order) throw new RequestError(404, "Заказ не найден. Проверьте код или уточните его у управляющего.");
+    if (!order) throw new RequestError(404, "Не нашли заказ с таким кодом. Проверьте код или уточните его в мастерской.");
     return send(res, 200, order);
   }
   if (method === "POST" && path === "/api/login") {
@@ -273,10 +281,10 @@ createServer(async (req, res) => {
     const url = new URL(req.url, publicUrl?.origin ?? "http://" + host + ":" + port);
     if (url.pathname.startsWith("/api/")) await handleApi(req, res, url);
     else if (req.method === "GET" || req.method === "HEAD") staticFile(req, res, url.pathname);
-    else throw new RequestError(405, "Метод не поддерживается.");
+    else throw new RequestError(405, "Это действие недоступно.");
   } catch (error) {
     if (!(error instanceof RequestError)) console.error(error);
-    if (!res.headersSent) send(res, error.status || 500, { error: error.status ? error.message : "Ошибка сервера. Попробуйте ещё раз." });
+    if (!res.headersSent) send(res, error.status || 500, { error: error.status ? error.message : "Не удалось обработать запрос. Попробуйте ещё раз чуть позже." });
   }
 }).listen(port, host, () => {
   const base = publicUrl?.origin ?? "http://" + host + ":" + port;
