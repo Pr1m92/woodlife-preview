@@ -4,7 +4,7 @@ import { favoritesKey, readFavorites, sceneById } from "./studio-scenes.mjs?v=wo
 
 const photo = (id) => "assets/woodlife/" + id + ".webp";
 
-export function mountCatalog(choose, styleForTask) {
+export function mountCatalog(projectHref, styleForTask, showScene) {
   const saved = new Set([...readFavorites()].filter(id => Object.hasOwn(solutions, id) || sceneById(id)));
   const savedScenes = document.querySelector("#saved-scenes");
   const like = document.querySelector("#like");
@@ -100,6 +100,11 @@ export function mountCatalog(choose, styleForTask) {
         const entry = document.createElement("article");
         entry.innerHTML = `<a class="view-idea" href="${scene.href}"><span class="idea-frame"><img src="${scene.thumb}" alt=""></span><span class="card-title">${scene.title}</span></a>
           <button type="button" class="save-idea"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>`;
+        entry.querySelector("a").addEventListener("click", event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          showScene(id);
+        });
         const button = entry.querySelector("button");
         button.addEventListener("click", () => toggle(id));
         updateSaveButton(button, id);
@@ -107,6 +112,7 @@ export function mountCatalog(choose, styleForTask) {
       }
     }
     savedScenes.hidden = !savedScenes.childElementCount;
+    document.querySelector("#compare-saved").hidden = savedScenes.childElementCount < 2;
     for (const [id, button] of buttons) button.setAttribute("aria-pressed", String(active === id));
     for (const card of list.children) {
       const id = card.dataset.id;
@@ -117,7 +123,10 @@ export function mountCatalog(choose, styleForTask) {
         card.hidden = !words.every(word => terms.includes(word));
       } else if (selected) card.hidden = !selected.includes(id);
       else card.hidden = !item.direction || (active !== "all" && active !== item.direction);
-      if (!card.hidden) visible++;
+      if (!card.hidden) {
+        card.querySelector(".pick-direct").href = projectHref(id);
+        visible++;
+      }
       updateSaveButton(card.querySelector(".save-idea"), id);
     }
     noResults.hidden = !words.length || visible > 0;
@@ -155,12 +164,7 @@ export function mountCatalog(choose, styleForTask) {
     document.querySelector("#style-task").hidden = idea.product !== "kitchen";
     const build = document.querySelector("#build-kitchen");
     build.hidden = idea.product !== "kitchen";
-    const project = new URL("./", location.href);
-    for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
-      const value = new URL(location.href).searchParams.get(key);
-      if (value) project.searchParams.set(key, value);
-    }
-    project.searchParams.set("solution", id);
+    const project = new URL(projectHref(id));
     project.searchParams.set("build", "1");
     project.hash = "brief";
     build.href = project.href;
@@ -195,17 +199,12 @@ export function mountCatalog(choose, styleForTask) {
       <a class="pick-direct" href="./?solution=${id}#brief" aria-label="Обсудить проект: ${idea.title}">Обсудить проект</a>`;
     card.querySelector(".view-idea").addEventListener("click", () => open(id));
     card.querySelector(".save-idea").addEventListener("click", () => toggle(id));
-    card.querySelector(".pick-direct").addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      choose(id);
-    });
     list.append(card);
   }
   saveButton.addEventListener("click", () => toggle(current));
   document.querySelector("#idea-pick").addEventListener("click", () => {
     modal.close();
-    choose(current);
+    location.assign(projectHref(current));
   });
   document.querySelector("#idea-proof").addEventListener("click", () => modal.close());
   modal.querySelector(".close-idea").addEventListener("click", () => modal.close());

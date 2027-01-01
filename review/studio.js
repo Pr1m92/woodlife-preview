@@ -1,7 +1,8 @@
 import "./studio-nav.mjs";
+import { mountComparison } from "./studio-compare.mjs";
 import { kitchenParts, decodeParts, encodeParts, partsText } from "./studio-parts.mjs";
 import { api, finishes, has, products, stages } from "./studio-shared.mjs?v=words4";
-import { readFavorites, sceneById } from "./studio-scenes.mjs?v=words4";
+import { readFavorites, sceneById, styles } from "./studio-scenes.mjs?v=words4";
 import { solutions } from "./studio-solutions.mjs?v=words4";
 import { preview } from "./studio-config.mjs";
 
@@ -26,6 +27,39 @@ let requestId = null;
 const settings = document.querySelector("#settings");
 const confirmation = document.querySelector("#confirmation");
 const viewPlan = plan.querySelector(".view-plan");
+const styleTools = document.querySelector("#brief-style");
+const removeStyle = document.querySelector("#remove-style");
+const compareButton = styleTools.querySelector("button");
+const compare = mountComparison(applyStyle);
+compareButton.addEventListener("click", () => compare(scene));
+removeStyle.addEventListener("click", () => {
+  applyStyle(null);
+  compareButton.focus({ preventScroll: true });
+});
+function applyStyle(item) {
+  scene = item;
+  showSketch(false);
+  requestId = null;
+  briefMessage.hidden = true;
+  updatePlan();
+  updateSolutionLink("#brief");
+}
+
+const galleryLinks = [...document.querySelectorAll('a[href^="inspiration.html"]')].map(link => [link, link.href]);
+function updateGalleryLinks({ product, layout, finish, width, timing }) {
+  const resume = product === "kitchen" && Boolean(solutionId || scene || width || timing || Object.keys(counts).length || layout !== "custom" || finish !== "oak");
+  for (const [link, base] of galleryLinks) {
+    const url = new URL(link.id === "change-idea" ? link.href : base);
+    for (const [key, value] of Object.entries(utm)) if (value) url.searchParams.set(key, value);
+    if (resume) {
+      for (const [key, value] of Object.entries({ product, layout, finish, width, timing, solution: solutionId, parts: encodeParts(counts) })) {
+        if (value) url.searchParams.set(key, value);
+      }
+      if (scene && !url.searchParams.has("scene")) url.searchParams.set("scene", scene.id);
+    }
+    link.href = url.href;
+  }
+}
 const conceptFinishes = { "compact-kitchen": "milk", "kitchen-window": "graphite", "narrow-hallway": "milk", "bathroom-storage": "graphite" };
 function showSketch(on) {
   plan.querySelector(".sketch").hidden = !on;
@@ -164,12 +198,17 @@ function updatePlan() {
   document.querySelector("#plan-shape").replaceChildren(...blocks);
   const solution = solutions[solutionId];
   document.querySelector("#selected-solution").hidden = !solution && !scene;
-  document.querySelector("#selected-solution-title").textContent = [projectTitle(), scene?.title].filter(Boolean).join(" · ");
-  document.querySelector("#change-idea").href = scene
-    ? scene.href + (solution ? "&solution=" + solutionId : "") : solution?.hint ? "inspiration.html#items" : "inspiration.html#solutions";
+  document.querySelector("#selected-solution-title").textContent = [projectTitle(), scene && styles[scene.style].name].filter(Boolean).join(" · ");
+  const changeIdea = document.querySelector("#change-idea");
+  changeIdea.href = scene ? scene.href + "#styles" : solution?.hint ? "inspiration.html#items" : "inspiration.html#solutions";
+  changeIdea.textContent = scene ? "Все стили" : "Выбрать другой вариант";
+  styleTools.hidden = product !== "kitchen";
+  removeStyle.hidden = !scene;
+  updateGalleryLinks({ product, layout, finish, width, timing });
   plan.querySelector(".photo-caption").textContent = scene?.author ? "Фото · " + scene.author + " / Unsplash" : "Пример интерьера · ИИ";
   const image = solutionId || { kitchen: "compact-kitchen", wardrobe: "wardrobe-niche", "built-in": "window-workspace" }[product];
   const photo = document.querySelector("#brief-photo");
+  photo.alt = scene?.alt || solution?.title || products[product].label;
   const path = scene?.image || "assets/woodlife/" + image + ".webp";
   if (photo.getAttribute("src") !== path) photo.src = path;
   viewPlan.hidden = single || layout === "custom";
@@ -188,6 +227,7 @@ const sharedProduct = has(solutions, sharedSolution) ? solutions[sharedSolution]
 const draft = params.has("custom") ? {} : has(products, sharedProduct)
   ? { product: sharedProduct, parts: params.get("parts"), scene: sharedScene?.id, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish") || sharedScene?.finish || solutions[sharedSolution]?.finish || conceptFinishes[sharedSolution], width: params.get("width"), solutionId: sharedSolution }
   : readDraft();
+if (params.has("timing") && has(products, sharedProduct)) draft.timing = params.get("timing");
 if (has(products, draft.product)) form.elements.product.value = draft.product;
 if (has(finishes, draft.finish)) form.elements.finish.value = draft.finish;
 if (Number(draft.width) >= 30 && Number(draft.width) <= 2000) form.elements.width.value = draft.width;
@@ -205,7 +245,7 @@ updatePlan();
 
 function updateSolutionLink(hash = location.hash) {
   const target = new URL(location.href);
-  for (const key of ["solution", "product", "layout", "finish", "width"]) target.searchParams.delete(key);
+  for (const key of ["solution", "product", "layout", "finish", "width", "timing"]) target.searchParams.delete(key);
   target.searchParams.delete("custom");
   target.searchParams.delete("parts");
   if (parts.open && !parts.hidden) target.searchParams.set("build", "1");
@@ -216,7 +256,7 @@ function updateSolutionLink(hash = location.hash) {
     target.searchParams.set("product", form.elements.product.value);
     if (scene) target.searchParams.set("scene", scene.id);
     if (solutionId) target.searchParams.set("solution", solutionId);
-    for (const key of ["layout", "finish", "width"]) {
+    for (const key of ["layout", "finish", "width", "timing"]) {
       const value = form.elements[key]?.value;
       if (value) target.searchParams.set(key, value);
     }
@@ -256,11 +296,6 @@ function updateCount() {
 updateCount();
 window.addEventListener("pageshow", updateCount);
 window.addEventListener("storage", updateCount);
-for (const link of document.querySelectorAll('a[href^="inspiration.html"]')) {
-  const url = new URL(link.href);
-  for (const [key, value] of Object.entries(utm)) if (value) url.searchParams.set(key, value);
-  link.href = url.href;
-}
 
 form.addEventListener("input", (event) => {
   requestId = null;
@@ -277,7 +312,7 @@ form.addEventListener("input", (event) => {
     buildLayouts();
   }
   updatePlan();
-  if (["product", "layout", "finish", "width"].includes(event.target.name)) updateSolutionLink();
+  if (["product", "layout", "finish", "width", "timing"].includes(event.target.name)) updateSolutionLink();
 });
 for (const link of document.querySelectorAll("[data-preset]")) {
   link.addEventListener("click", (event) => {
@@ -324,7 +359,7 @@ document.querySelector("#share-brief").addEventListener("click", async () => {
   if (scene) url.searchParams.set("scene", scene.id);
   if (Object.keys(counts).length) url.searchParams.set("parts", encodeParts(counts));
   if (solutionId) url.searchParams.set("solution", solutionId);
-  for (const key of ["product", "layout", "finish", "width"]) {
+  for (const key of ["product", "layout", "finish", "width", "timing"]) {
     if (values.get(key)) url.searchParams.set(key, values.get(key));
   }
   url.hash = "brief";

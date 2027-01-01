@@ -6,9 +6,9 @@
   <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
   <meta name="theme-color" content="#252e26">
   <title>Каталог мебели и интерьеров Woodlife</title>
-  <link rel="stylesheet" href="studio.css?v=words4">
-  <link rel="stylesheet" href="studio-gallery.css?v=words4">
-  <script type="module" src="studio-gallery.mjs?v=words4"></script>
+  <link rel="stylesheet" href="studio.css?v=pair1">
+  <link rel="stylesheet" href="studio-gallery.css?v=pair1">
+  <script type="module" src="studio-gallery.mjs?v=pair1"></script>
 </head>
 <body class="showroom gallery" data-theme="scandi">
 
@@ -124,6 +124,7 @@ SOFTWARE.
       <div class="stage">
         <figure>
           <div class="scene">
+            <button type="button" class="compare-trigger" id="compare-scene" aria-haspopup="dialog">Сравнить</button>
             <button type="button" class="enlarge" aria-label="Увеличить изображение"><img id="interior" alt="" fetchpriority="high"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></button>
             <button class="save-idea" id="like" type="button" aria-label="В избранное"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>
             <div class="pager">
@@ -146,7 +147,7 @@ SOFTWARE.
             <button class="subtle-link" type="button" id="copy-scene"><svg class="icon" aria-hidden="true"><use href="#i-link-2"></use></svg> Поделиться</button>
           </div>
           <a id="copy-fallback" hidden></a>
-          <button id="clear-task" type="button" class="subtle-link" hidden>Смотреть кухни без привязки к задаче</button>
+          <button id="clear-task" type="button" class="subtle-link" hidden>Начать новый проект</button>
         </div>
       </div>
       <div id="style-strip" role="group" aria-label="Стиль кухни"></div>
@@ -163,6 +164,7 @@ SOFTWARE.
       </div>
       <div id="category-list" role="group" aria-label="Разделы каталога" hidden></div>
       <p class="no-results" role="status" hidden>По этому запросу ничего не нашлось. Попробуйте написать короче, например «шкаф» или «ящики».</p>
+      <button type="button" class="compare-trigger" id="compare-saved" aria-haspopup="dialog" hidden>Сравнить избранные кухни</button>
       <div id="saved-scenes" class="catalog-list" hidden></div>
       <div id="catalog-list" class="catalog-list"></div>
       <div id="empty-saved" hidden>
