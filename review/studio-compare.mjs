@@ -1,4 +1,4 @@
-import { styles, scenes, sceneById, readFavorites, variants } from "./studio-scenes.mjs?v=looks1";
+import { styles, scenes, sceneById, readFavorites, variants } from "./studio-scenes.mjs?v=picker2";
 
 // Only share the two public image IDs. A comparison never contains the project draft.
 export function mountComparison(choose) {

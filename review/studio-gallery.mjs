@@ -1,8 +1,8 @@
 import "./studio-nav.mjs";
-import { mountComparison } from "./studio-compare.mjs?v=looks1";
-import { styles, scenes, sceneById, variants, variant } from "./studio-scenes.mjs?v=looks1";
-import { solutions } from "./studio-solutions.mjs?v=looks1";
-import { mountCatalog } from "./studio-catalog.mjs?v=looks1";
+import { mountComparison } from "./studio-compare.mjs?v=picker2";
+import { styles, scenes, sceneById, variants, variant } from "./studio-scenes.mjs?v=picker2";
+import { solutions } from "./studio-solutions.mjs?v=picker2";
+import { mountCatalog } from "./studio-catalog.mjs?v=picker2";
 
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
@@ -13,18 +13,107 @@ const themes = Object.keys(styles);
 const initial = sceneById(params.get("scene"));
 const requested = params.get("solution");
 let task = initial?.solutionId || (Object.hasOwn(solutions, requested) ? requested : "");
+const initialStyle = Object.hasOwn(styles, params.get("style")) ? params.get("style") : "scandi";
 let scene = initial && (!task || initial.solutionId || solutions[task].product === "kitchen")
-  ? initial : variant(task, "scandi") || scenes["scandi-1"];
+  ? initial : variant(task, initialStyle) || scenes[initialStyle + "-1"];
 let resume = !!params.get("product") && params.get("product") === (solutions[task]?.product || "kitchen");
 const startingTask = task;
 const subject = $("#style-subject");
-for (const [id, solution] of Object.entries(solutions)) subject.append(new Option(solution.title, id));
-subject.addEventListener("change", () => {
-  const item = variant(subject.value, scene.style) || scenes[scene.style + "-1"];
-  task = subject.value;
+const picker = $("#subject-picker");
+const search = picker.querySelector("input");
+const pickerGrid = $("#subject-grid");
+const groups = [
+  ["Кухни", ["", "kitchen-set", "compact-kitchen", "kitchen-window", "island"]],
+  ["Части кухни", ["wall-cabinets", "base-cabinets", "pullout-drawers", "countertop"]],
+  ["Шкафы", ["freestanding-wardrobe", "wardrobe-niche", "narrow-hallway", "bathroom-storage"]],
+  ["Тумбы и столы", ["media-console", "shoe-cabinet", "vanity", "window-workspace"]],
+];
+const ids = groups.flatMap(([, items]) => items);
+const titleFor = id => solutions[id]?.title || "Кухни в интерьере";
+const normalize = text => text.toLowerCase().replaceAll("ё", "е").trim();
+let group = 0;
+let lastInterior = initial && !initial.solutionId ? initial : null;
+
+function subjectImage(id) {
+  if (id) return variant(id, scene.style);
+  if (!scene.solutionId) return scene;
+  if (lastInterior?.style === scene.style) return lastInterior;
+  return scenes[scene.style + (lastInterior && !lastInterior.author ? "-ai" : "-1")];
+}
+
+function chooseSubject(id) {
+  if (picker.open) picker.close();
+  if (id === (scene.solutionId || "")) return;
+  const item = subjectImage(id);
+  task = id;
   resume = task === startingTask && params.get("product") === (solutions[task]?.product || "kitchen");
   render(item);
+}
+
+function showSubjects() {
+  const words = normalize(search.value).split(/\s+/).filter(Boolean);
+  for (const [i, button] of [...$("#subject-groups").children].entries()) {
+    button.setAttribute("aria-pressed", String(!words.length && i === group));
+  }
+  const visible = words.length ? ids.filter(id => {
+    const item = solutions[id];
+    const text = normalize([titleFor(id), item?.detail, item?.hint, item?.terms, item?.problem,
+      !id && "фото интерьеры фотографии кухня примеры"].filter(Boolean).join(" "));
+    return words.every(word => text.includes(word));
+  }) : groups[group][1];
+  pickerGrid.replaceChildren();
+  pickerGrid.classList.toggle("five", visible.length >= 5);
+  for (const id of visible) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(id === (scene.solutionId || "")));
+    const photo = document.createElement("img");
+    photo.alt = "";
+    photo.src = subjectImage(id).thumb;
+    const label = document.createElement("span");
+    label.textContent = titleFor(id);
+    button.append(photo, label);
+    button.addEventListener("click", () => chooseSubject(id));
+    pickerGrid.append(button);
+  }
+  $(".picker-empty").hidden = !!visible.length;
+  picker.scrollTop = 0;
+}
+
+groups.forEach(([label], index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", () => {
+    group = index;
+    search.value = "";
+    showSubjects();
+  });
+  $("#subject-groups").append(button);
 });
+search.addEventListener("input", showSubjects);
+search.addEventListener("keydown", event => {
+  if (event.key === "Enter" && pickerGrid.childElementCount === 1) pickerGrid.firstElementChild.click();
+});
+subject.addEventListener("click", () => {
+  search.value = "";
+  group = groups.findIndex(([, items]) => items.includes(scene.solutionId || ""));
+  showSubjects();
+  picker.showModal();
+});
+$(".picker-close").addEventListener("click", () => picker.close());
+picker.addEventListener("click", event => {
+  if (event.target !== picker) return;
+  const rect = picker.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) picker.close();
+});
+for (const button of document.querySelectorAll("[data-subject-step]")) {
+  button.addEventListener("click", () => {
+    const index = ids.indexOf(scene.solutionId || "");
+    chooseSubject(ids[(index + Number(button.dataset.subjectStep) + ids.length) % ids.length]);
+  });
+}
+
 function activate(item) {
   if (item.solutionId !== scene.solutionId) {
     task = item.solutionId || "";
@@ -65,7 +154,9 @@ const catalog = mountCatalog((id, item) => project(id, item || (resume && id ===
   task = id;
   scene = item || variant(id, scene.style);
   location.hash = "styles";
-}, id => activate(sceneById(id)));
+}, id => activate(sceneById(id)), style => {
+  scene = variant(scene.solutionId, style) || scenes[style + "-" + scene.id.split("-").at(-1)];
+});
 
 for (const style of themes) {
   const button = document.createElement("button");
@@ -93,7 +184,9 @@ function render(item) {
   const style = styles[item.style];
   const items = variants[item.solutionId] || byMode[source];
   if (!item.solutionId) choices[source][item.style] = item;
-  subject.value = item.solutionId || "";
+  if (!item.solutionId) lastInterior = item;
+  subject.querySelector("strong").textContent = titleFor(item.solutionId);
+  subject.querySelector("img").src = item.thumb;
   $(".mode").hidden = !!item.solutionId;
   $(".stage").classList.toggle("furniture-view", !!item.solutionId);
   document.body.dataset.theme = item.style;
@@ -131,7 +224,8 @@ function render(item) {
   for (const button of strip.children) {
     const key = button.dataset.style;
     button.setAttribute("aria-pressed", String(item.style === key));
-    button.querySelector("img").src = (variant(item.solutionId, key) || scenes[key + (source === "ai" ? "-ai" : "-1")]).thumb;
+    const preview = variant(item.solutionId, key) || choices[source][key] || scenes[key + (source === "ai" ? "-ai" : "-" + item.id.at(-1))];
+    button.querySelector("img").src = preview.thumb;
   }
   catalog.select(scene.id);
   $("#discuss").href = project(task, item);
@@ -153,6 +247,7 @@ function route() {
   const [routeName, category] = location.hash.slice(1).split("/");
   const section = ["rooms", "items", "solutions", "saved"].includes(routeName) ? routeName : "styles";
   const showStyles = section === "styles";
+  if (!showStyles && picker.open) picker.close();
   $("#styles").hidden = !showStyles;
   $("#solutions").hidden = showStyles;
   for (const link of document.querySelectorAll(".browse-nav a, .site-head .saved-link")) {
@@ -191,7 +286,7 @@ function updateZoom() {
 $(".enlarge").addEventListener("click", () => { updateZoom(); zoom.showModal(); });
 zoom.addEventListener("click", () => zoom.close());
 document.addEventListener("keydown", event => {
-  if (event.target === subject || $("#styles").hidden || $("#comparison").open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (picker.open || $("#styles").hidden || $("#comparison").open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
   event.preventDefault();
   step(event.key === "ArrowRight" ? 1 : -1);

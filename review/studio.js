@@ -1,9 +1,9 @@
 import "./studio-nav.mjs";
-import { mountComparison } from "./studio-compare.mjs?v=looks1";
+import { mountComparison } from "./studio-compare.mjs?v=picker2";
 import { kitchenParts, decodeParts, encodeParts, partsText } from "./studio-parts.mjs";
-import { api, finishes, has, products, stages } from "./studio-shared.mjs?v=looks1";
-import { readFavorites, sceneById, styles, variant, matchesProject } from "./studio-scenes.mjs?v=looks1";
-import { solutions } from "./studio-solutions.mjs?v=looks1";
+import { api, finishes, has, products, stages } from "./studio-shared.mjs?v=picker2";
+import { readFavorites, sceneById, styles, variant, matchesProject } from "./studio-scenes.mjs?v=picker2";
+import { solutions } from "./studio-solutions.mjs?v=picker2";
 import { preview } from "./studio-config.mjs";
 
 const form = document.querySelector("#brief-form");

@@ -12,7 +12,7 @@ const entries = [
   ["scandi-1","Белая кухня с ореховыми фасадами и мансардными окнами","Светлая столешница соединяет мойку и варочную панель. Деревянные фасады добавляют тепла белой кухне.","oak","Clay Banks","https://unsplash.com/photos/modern-kitchen-with-wooden-cabinets-and-island-XU_ODlSO9ac"],
   ["scandi-2","Белые фасады с деревянной столешницей","Стойка из тёмного дерева отделяет кухню от обеденной зоны. За ней удобно позавтракать или выпить кофе.","milk","Alex Tyson","https://unsplash.com/photos/a-kitchen-with-a-wooden-counter-top-and-white-cabinets-Cp5avBNYA2w"],
   ["minimal-1","Контрастная кухня с чёрным фартуком","На фоне тёмного фартука хорошо видна светлая столешница. Справа под ней оставили место для табурета.","graphite","Lisa Anna","https://unsplash.com/photos/a-kitchen-with-a-wooden-floor-and-white-cabinets-4dl-F9W_Ehk"],
-  ["minimal-2","Прямая кухня с матовыми чёрными фасадами","Все шкафы стоят вдоль одной стены. Светлый фартук и тонкая столешница выделяются на фоне чёрных дверец.","graphite","Lisa Anna","https://unsplash.com/photos/a-kitchen-with-black-cabinets-and-white-walls-eBuQBpPJbhg"],
+  ["minimal-2","Чёрная кухня с островом у высокого окна","Светлые прожилки на острове повторяют рисунок фартука. На фоне гладких чёрных фасадов особенно хорошо видна фактура камня.","graphite","Monaz Hastam","https://unsplash.com/photos/modern-kitchen-with-black-marble-island-7oyqLYvnbts"],
   ["country-1","Кухня с деревянным столом и плетёным светильником","В центре кухни — деревянный стол под плетёным светильником. Чашки и тарелки для завтрака всегда под рукой на открытой полке.","oak","Sosey Interiors","https://unsplash.com/photos/rustic-kitchen-with-wooden-island-and-stools-YABErdnJPGc"],
   ["country-2","Деревянная кухня с рамочными фасадами","За стеклянными дверцами видно любимую посуду. Светлая столешница подчёркивает рисунок дерева на фасадах.","oak","Alex Tyson","https://unsplash.com/photos/a-kitchen-with-wooden-cabinets-and-white-counter-tops-EoT9i3b_F3I"],
   ["classic-1","Кухня с островом и рамочными фасадами","Столешница выступает за край острова, поэтому за ним удобно сидеть. На дверцах острова и шкафов — одинаковые тонкие рамки.","milk","Clay Banks","https://unsplash.com/photos/modern-kitchen-with-island-and-pendant-lights-i6SOaGYmNOA"],
@@ -25,7 +25,7 @@ const entries = [
 
 export const scenes = Object.fromEntries(entries.map(([id, alt, copy, finish, author, source]) => {
   const style = id.split("-")[0];
-  const image = "assets/woodlife/style-" + id;
+  const image = "assets/woodlife/style-" + (id === "minimal-2" ? "minimal-island" : id);
   return [id, {
     id, style, alt, copy, finish, author, source,
     title: styles[style].name + " · " + (author ? "Фото " + id.at(-1) : "Визуализация"),
