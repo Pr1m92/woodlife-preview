@@ -1,3 +1,4 @@
+import { sceneById } from "./studio-scenes.mjs";
 import { createServer } from "node:http";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -44,6 +45,10 @@ if (!db.prepare("PRAGMA table_info(studio_orders)").all().some(({ name }) => nam
   db.exec("ALTER TABLE studio_orders ADD COLUMN solutionId TEXT NOT NULL DEFAULT ''");
 }
 
+if (!db.prepare("PRAGMA table_info(studio_orders)").all().some(({ name }) => name === "sceneId")) {
+  db.exec("ALTER TABLE studio_orders ADD COLUMN sceneId TEXT NOT NULL DEFAULT ''");
+}
+
 const sessions = new Map();
 const limits = new Map();
 const clearExpired = setInterval(() => {
@@ -53,7 +58,7 @@ const clearExpired = setInterval(() => {
 }, 60_000);
 clearExpired.unref();
 
-const files = new Set(["index.html", "desk.html", "studio.css", "desk.css", "studio.js", "desk.js", "studio-shared.mjs", "studio-solutions.mjs", "studio-catalog.mjs", "studio-config.mjs", "studio-demo.mjs"]);
+const files = new Set(["inspiration.html", "studio-gallery.css", "studio-gallery.mjs", "studio-scenes.mjs", "index.html", "desk.html", "studio.css", "desk.css", "studio.js", "desk.js", "studio-shared.mjs", "studio-solutions.mjs", "studio-catalog.mjs", "studio-config.mjs", "studio-demo.mjs"]);
 const contentTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml" };
 
 class RequestError extends Error {
@@ -182,11 +187,13 @@ async function handleApi(req, res, url) {
     requireValue(!width || (/^\d+$/.test(width) && Number(width) >= 30 && Number(width) <= 2000), "Укажите ширину от 30 до 2000 см.");
     requireValue(has(products[contact.product].layouts, value.layout), "Выберите форму изделия.");
     requireValue(has(finishes, value.finish), "Выберите фактуру.");
+    const sceneId = text(value.sceneId, 40);
+    requireValue(!sceneId || (sceneById(sceneId) && contact.product === "kitchen"), "Уточните стиль кухни.");
     const solutionId = text(value.solutionId, 40);
     requireValue(!solutionId || (has(solutions, solutionId) && solutions[solutionId].product === contact.product), "Решение не подходит для выбранного изделия.");
     const attribution = ["utm_source", "utm_medium", "utm_campaign"].map((key) => text(value[key], 100)).filter(Boolean).join(" / ");
     const { code } = addOrder({
-      ...contact, requestId, width, solutionId, layout: value.layout, finish: value.finish,
+      ...contact, requestId, width, solutionId, sceneId, layout: value.layout, finish: value.finish,
       source: "website", attribution, note: text(value.note, 1600), timing: text(value.timing, 80),
       nextAction: "Связаться с клиентом",
     });

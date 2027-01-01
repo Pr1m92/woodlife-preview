@@ -1,7 +1,7 @@
 const recordsKey = "woodlife_review_orders_v1";
 const sessionKey = "woodlife_review_staff_v1";
 const blank = {
-  source: "website", attribution: "", solutionId: "", stage: "lead",
+  source: "website", attribution: "", solutionId: "", sceneId: "", stage: "lead",
   product: "kitchen", layout: "", finish: "", width: "", timing: "", note: "",
   staffNote: "", nextAction: "", nextDate: "", deadline: "",
   budget: null, paid: null, owner: "", version: 1,
@@ -58,11 +58,11 @@ export function previewRequest(path, body, method) {
     return { ok: true };
   }
   if (path === "leads") {
-    const { requestId, product, layout, solutionId, finish, width, timing } = body;
+    const { requestId, product, layout, solutionId, sceneId, finish, width, timing } = body;
     const existing = orders().find((row) => row.requestId === requestId);
     if (existing) return { code: existing.code };
     const { code } = newRecord({
-      requestId, product, layout, solutionId, finish, width, timing,
+      requestId, product, layout, solutionId, sceneId, finish, width, timing,
       name: "Демо · новая заявка", contact: "@woodlife_demo", nextAction: "Связаться с клиентом",
     });
     return { code };

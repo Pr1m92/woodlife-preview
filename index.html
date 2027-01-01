@@ -6,8 +6,8 @@
   <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
   <meta name="theme-color" content="#252e26">
   <title>Woodlife — кухни и мебель на заказ</title>
-  <link rel="stylesheet" href="studio.css?v=gallery1">
-  <script type="module" src="studio.js?v=gallery1"></script>
+  <link rel="stylesheet" href="studio.css?v=styles2">
+  <script type="module" src="studio.js?v=styles2"></script>
 </head>
 <body class="showroom">
 
@@ -93,13 +93,14 @@ SOFTWARE.
       <a class="wordmark" href="./" aria-label="Woodlife, главная">Woodlife</a>
       <span class="demo-label" hidden>Демо</span>
       <nav id="site-nav" aria-label="Разделы сайта">
-        <a href="#solutions">Каталог</a>
+        <a href="inspiration.html">Каталог</a>
+        <a href="inspiration.html#solutions">По задаче</a>
         <a href="#projects">Наши работы</a>
         <a href="#process">Как работаем</a>
         <a href="#tracking">Статус заказа</a>
         <a href="#brief" class="nav-mobile">Обсудить проект</a>
       </nav>
-      <button class="saved-link" type="button" aria-label="Открыть избранное"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span id="saved-count" hidden></span></button>
+      <a class="saved-link" href="inspiration.html#saved" aria-label="Открыть избранное"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span id="saved-count" hidden></span></a>
       <a class="head-contact" href="#brief">Обсудить проект <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
       <button class="nav-mobile menu" type="button" aria-label="Меню" aria-controls="site-nav" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
     </div>
@@ -113,7 +114,7 @@ SOFTWARE.
       <div class="wrap hero-inner">
         <h1 id="headline">Кухни и мебель<br><em>по вашим меркам</em></h1>
         <p>Проектируем и устанавливаем в Саратове и Энгельсе. <br>Замер и дизайн-проект бесплатно.</p>
-        <a class="button gold" href="#solutions">Подобрать решение <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        <a class="button gold" href="inspiration.html">Открыть каталог <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
       </div>
       <div class="wrap hero-base">
         <a href="#projects">Смотреть работы <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
@@ -121,35 +122,18 @@ SOFTWARE.
       </div>
     </section>
     <section class="catalog wrap" id="solutions" aria-labelledby="catalog-heading">
-      <div id="furniture" class="section-head catalog-heading">
-        <h2 id="catalog-heading" tabindex="-1">Идеи для дома</h2>
-        <div id="catalog-filters" role="group" aria-label="Направления"></div>
+      <div class="section-head catalog-heading" id="furniture">
+        <h2 id="catalog-heading">Вдохновение</h2>
+        <a class="more-ideas" href="inspiration.html#solutions">Выбрать по задаче <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
       </div>
-      <div id="catalog-list" class="catalog-list"></div>
-      <div id="empty-saved" hidden>
-        <h3>Здесь появятся ваши идеи</h3>
-        <p>Нажмите на сердце рядом с понравившимся интерьером. Подборка сохранится в этом браузере.</p>
-        <button type="button" class="button ink">Смотреть все идеи</button>
+      <div class="collections">
+        <a href="inspiration.html?scene=scandi-1"><img src="assets/woodlife/style-scandi-1-thumb.webp" loading="lazy" alt=""><span>Сканди <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></a>
+        <a href="inspiration.html?scene=minimal-1"><img src="assets/woodlife/style-minimal-1-thumb.webp" loading="lazy" alt=""><span>Минимализм <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></a>
+        <a href="inspiration.html?scene=country-1"><img src="assets/woodlife/style-country-1-thumb.webp" loading="lazy" alt=""><span>Кантри <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></a>
+        <a href="inspiration.html?scene=classic-1"><img src="assets/woodlife/style-classic-1-thumb.webp" loading="lazy" alt=""><span>Неоклассика <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></a>
       </div>
-      <div class="catalog-end"><span>В каталоге представлены визуализации интерьеров.</span><a href="#brief" id="custom-idea">У меня своя задача <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
-      <noscript>Для подбора включите JavaScript или <a href="https://t.me/Woodlife164">посмотрите проекты в Telegram</a>.</noscript>
+      <div class="catalog-end"><span>Фото интерьеров для вдохновения · Unsplash</span><a href="inspiration.html">Все стили и визуализации <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
     </section>
-    <dialog id="idea" aria-labelledby="idea-title">
-      <button type="button" class="close-idea" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
-      <div class="idea-inner">
-        <img id="idea-photo" alt="">
-        <div class="idea-copy">
-          <h2 id="idea-title"></h2>
-          <p id="idea-description"></p>
-          <details><summary>Что пригодится на замере</summary><p id="idea-prep"></p></details>
-          <a id="idea-proof" class="subtle-link"></a>
-          <div class="idea-actions">
-            <button type="button" class="button ink" id="idea-pick">Хочу похожее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
-            <button type="button" class="save-idea" id="idea-save"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>
-          </div>
-        </div>
-      </div>
-    </dialog>
     <section class="brief-zone" id="brief" aria-labelledby="brief-heading">
       <div class="wrap">
         <div class="section-head"><h2 id="brief-heading" tabindex="-1">Обсудим ваш проект?</h2><p>Расскажите, что нужно. Размеры и материалы можно уточнить с дизайнером.</p></div>
@@ -171,7 +155,7 @@ SOFTWARE.
           <form id="brief-form" class="brief-form">
             <div class="selected-solution" id="selected-solution" hidden>
               <strong id="selected-solution-title"></strong>
-              <a class="subtle-link" href="#solutions">Сменить идею</a>
+              <a class="subtle-link" id="change-idea" href="inspiration.html">Сменить идею</a>
             </div>
             <details id="settings">
               <summary><span id="settings-summary"></span><span class="edit-settings">Изменить <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></span></summary>

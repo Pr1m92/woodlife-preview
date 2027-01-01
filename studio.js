@@ -1,5 +1,5 @@
 import { api, finishes, has, products, stages } from "./studio-shared.mjs";
-import { mountCatalog } from "./studio-catalog.mjs?v=gallery1";
+import { readFavorites, sceneById } from "./studio-scenes.mjs";
 import { solutions } from "./studio-solutions.mjs";
 import { preview } from "./studio-config.mjs";
 
@@ -19,6 +19,7 @@ const segments = {
 };
 let lastLayout = "custom";
 let solutionId = "";
+let scene = null;
 let requestId = null;
 const settings = document.querySelector("#settings");
 const confirmation = document.querySelector("#confirmation");
@@ -95,11 +96,14 @@ function updatePlan() {
   });
   document.querySelector("#plan-shape").replaceChildren(...blocks);
   const solution = solutions[solutionId];
-  document.querySelector("#selected-solution").hidden = !solution;
-  document.querySelector("#selected-solution-title").textContent = solution?.title ?? "";
+  document.querySelector("#selected-solution").hidden = !solution && !scene;
+  document.querySelector("#selected-solution-title").textContent = [solution?.title, scene?.title].filter(Boolean).join(" · ");
+  document.querySelector("#change-idea").href = scene
+    ? scene.href + (solution ? "&solution=" + solutionId : "") : "inspiration.html#solutions";
+  plan.querySelector(".photo-caption").textContent = scene?.author ? "Фото · " + scene.author + " / Unsplash" : "Идея · визуализация";
   const image = solutionId || { kitchen: "compact-kitchen", wardrobe: "wardrobe-niche", "built-in": "window-workspace" }[product];
   const photo = document.querySelector("#brief-photo");
-  const path = "assets/woodlife/" + image + ".webp";
+  const path = scene?.image || "assets/woodlife/" + image + ".webp";
   if (photo.getAttribute("src") !== path) photo.src = path;
   viewPlan.hidden = layout === "custom";
   if (viewPlan.hidden) showSketch(false);
@@ -107,14 +111,15 @@ function updatePlan() {
     !solution && products[product].label, products[product].layouts[layout], finishes[finish],
     width && width + " см", timing,
   ].filter(Boolean).join(" · ");
-  try { localStorage.setItem(draftKey, JSON.stringify({ product, layout, finish, width, timing, solutionId })); }
+  try { localStorage.setItem(draftKey, JSON.stringify({ product, layout, finish, width, timing, solutionId, scene: scene?.id })); }
   catch { /* The form still works without browser storage. */ }
 }
 
 const sharedSolution = params.get("solution");
-const sharedProduct = has(solutions, sharedSolution) ? solutions[sharedSolution].product : params.get("product");
-const draft = has(products, sharedProduct)
-  ? { product: sharedProduct, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish") || conceptFinishes[sharedSolution], width: params.get("width"), solutionId: sharedSolution }
+const sharedScene = sceneById(params.get("scene"));
+const sharedProduct = has(solutions, sharedSolution) ? solutions[sharedSolution].product : sharedScene ? "kitchen" : params.get("product");
+const draft = params.has("custom") ? {} : has(products, sharedProduct)
+  ? { product: sharedProduct, scene: sharedScene?.id, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish") || sharedScene?.finish || conceptFinishes[sharedSolution], width: params.get("width"), solutionId: sharedSolution }
   : readDraft();
 if (has(products, draft.product)) form.elements.product.value = draft.product;
 if (has(finishes, draft.finish)) form.elements.finish.value = draft.finish;
@@ -122,14 +127,18 @@ if (Number(draft.width) >= 30 && Number(draft.width) <= 2000) form.elements.widt
 if (draft.timing && [...form.elements.timing.options].some((option) => option.value === draft.timing)) form.elements.timing.value = draft.timing;
 if (has(solutions, draft.solutionId) && solutions[draft.solutionId].product === form.elements.product.value) solutionId = draft.solutionId;
 buildLayouts(draft.layout || lastLayout);
-settings.open = !solutionId;
+if (form.elements.product.value === "kitchen") scene = sceneById(draft.scene);
+settings.open = !solutionId && !scene;
 updatePlan();
 
 function updateSolutionLink(hash = location.hash) {
   const target = new URL(location.href);
   for (const key of ["solution", "product", "layout", "finish", "width"]) target.searchParams.delete(key);
-  if (solutionId) {
-    target.searchParams.set("solution", solutionId);
+  target.searchParams.delete("custom");
+  target.searchParams.delete("scene");
+  if (solutionId || scene) {
+    if (scene) target.searchParams.set("scene", scene.id);
+    if (solutionId) target.searchParams.set("solution", solutionId);
     for (const key of ["layout", "finish", "width"]) {
       const value = form.elements[key]?.value;
       if (value) target.searchParams.set(key, value);
@@ -147,6 +156,7 @@ function pickSolution(id) {
   showSketch(false);
   if (form.elements.product.value !== solution.product) form.elements.width.value = "";
   form.elements.finish.value = conceptFinishes[id] || "oak";
+  scene = null;
   solutionId = id;
   form.elements.product.value = solution.product;
   buildLayouts(solution.layout);
@@ -157,23 +167,26 @@ function pickSolution(id) {
   document.querySelector("#brief").scrollIntoView();
   document.querySelector("#brief-heading").focus({ preventScroll: true });
 }
-mountCatalog(pickSolution);
-document.querySelector("#custom-idea").addEventListener("click", () => {
-  form.hidden = false;
-  confirmation.hidden = true;
-  settings.open = true;
-  showSketch(false);
-  solutionId = "";
-  briefMessage.hidden = true;
-  requestId = null;
-  updatePlan();
-  updateSolutionLink();
-  document.querySelector("#brief-heading").focus({ preventScroll: true });
-});
+function updateCount() {
+  const count = document.querySelector("#saved-count");
+  const size = readFavorites().size;
+  count.hidden = !size;
+  count.textContent = size;
+  count.parentElement.setAttribute("aria-label", "Открыть избранное, идей: " + size);
+}
+updateCount();
+window.addEventListener("pageshow", updateCount);
+window.addEventListener("storage", updateCount);
+for (const link of document.querySelectorAll('a[href^="inspiration.html"]')) {
+  const url = new URL(link.href);
+  for (const [key, value] of Object.entries(utm)) if (value) url.searchParams.set(key, value);
+  link.href = url.href;
+}
 
 form.addEventListener("input", (event) => {
   requestId = null;
   if (event.target.name === "product") {
+    scene = null;
     solutionId = "";
     form.elements.width.value = "";
     buildLayouts();
@@ -193,6 +206,7 @@ function briefText() {
   const product = products[values.product];
   return [
     "Бриф Woodlife",
+    scene && "Стиль: " + scene.title + " " + new URL(scene.href, location.href).href,
     solutionId && "Задача: " + solutions[solutionId].problem,
     solutionId && "Решение: " + solutions[solutionId].title,
     "Изделие: " + product.label,
@@ -216,6 +230,7 @@ document.querySelector("#copy-brief").addEventListener("click", async () => {
 document.querySelector("#share-brief").addEventListener("click", async () => {
   const values = new FormData(form);
   const url = new URL(location.pathname, location.origin);
+  if (scene) url.searchParams.set("scene", scene.id);
   if (solutionId) url.searchParams.set("solution", solutionId);
   for (const key of ["product", "layout", "finish", "width"]) {
     if (values.get(key)) url.searchParams.set(key, values.get(key));
@@ -239,7 +254,7 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   requestId ??= globalThis.crypto?.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
   try {
-    const result = await api("leads", { ...Object.fromEntries(new FormData(form)), solutionId, requestId, ...utm });
+    const result = await api("leads", { ...Object.fromEntries(new FormData(form)), solutionId, sceneId: scene?.id || "", requestId, ...utm });
     form.hidden = true;
     confirmation.hidden = false;
     document.querySelector("#sent-title").textContent = preview ? "Демо-заявка создана" : "Заявка принята";
