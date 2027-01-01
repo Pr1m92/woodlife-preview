@@ -6,8 +6,8 @@
   <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
   <meta name="theme-color" content="#252e26">
   <title>Woodlife — кухни и мебель на заказ</title>
-  <link rel="stylesheet" href="studio.css?v=words4">
-  <script type="module" src="studio.js?v=words4"></script>
+  <link rel="stylesheet" href="studio.css?v=pair1">
+  <script type="module" src="studio.js?v=pair1"></script>
 </head>
 <body class="showroom">
 
@@ -132,7 +132,7 @@ SOFTWARE.
         <a href="inspiration.html?scene=country-1"><img src="assets/woodlife/style-country-1-thumb.webp" loading="lazy" alt=""><span>Кантри <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></a>
         <a href="inspiration.html?scene=classic-1"><img src="assets/woodlife/style-classic-1-thumb.webp" loading="lazy" alt=""><span>Неоклассика <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></a>
       </div>
-      <div class="catalog-end"><span>Фотографии интерьеров с Unsplash</span><a href="inspiration.html#styles">Сравнить стили <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
+      <div class="catalog-end"><span>Фотографии интерьеров с Unsplash</span><a href="inspiration.html?scene=scandi-1&amp;compare=minimal-1#styles">Сравнить стили <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
     </section>
     <section class="brief-zone" id="brief" aria-labelledby="brief-heading">
       <div class="wrap">
@@ -153,6 +153,10 @@ SOFTWARE.
             <p class="plan-help">На схеме показано, как будет стоять мебель. Точный чертёж подготовим после замера.</p></div>
           </div>
           <form id="brief-form" class="brief-form">
+            <div id="brief-style" hidden>
+              <button type="button" class="compare-trigger" aria-haspopup="dialog">Сравнить стили</button>
+              <button type="button" class="subtle-link" id="remove-style" hidden>Убрать пример</button>
+            </div>
             <div class="selected-solution" id="selected-solution" hidden>
               <strong id="selected-solution-title"></strong>
               <a class="subtle-link" id="change-idea" href="inspiration.html">Выбрать другой вариант</a>

@@ -63,7 +63,7 @@ const clearExpired = setInterval(() => {
 }, 60_000);
 clearExpired.unref();
 
-const files = new Set(["studio-parts.mjs", "studio-nav.mjs", "inspiration.html", "studio-gallery.css", "studio-gallery.mjs", "studio-scenes.mjs", "index.html", "desk.html", "studio.css", "desk.css", "studio.js", "desk.js", "studio-shared.mjs", "studio-solutions.mjs", "studio-catalog.mjs", "studio-config.mjs", "studio-demo.mjs"]);
+const files = new Set(["studio-compare.mjs", "studio-parts.mjs", "studio-nav.mjs", "inspiration.html", "studio-gallery.css", "studio-gallery.mjs", "studio-scenes.mjs", "index.html", "desk.html", "studio.css", "desk.css", "studio.js", "desk.js", "studio-shared.mjs", "studio-solutions.mjs", "studio-catalog.mjs", "studio-config.mjs", "studio-demo.mjs"]);
 const contentTypes = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml" };
 
 class RequestError extends Error {
