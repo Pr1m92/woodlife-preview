@@ -17,7 +17,7 @@ export const sources = { website: "Сайт", vk: "ВКонтакте", telegram
 
 export async function api(path, body, method = body === undefined ? "GET" : "POST") {
   if (preview) {
-    const { previewRequest } = await import("./studio-demo.mjs");
+    const { previewRequest } = await import("./studio-demo.mjs?v=styles2");
     return previewRequest(path, body, method);
   }
   let response;
@@ -40,4 +40,3 @@ export async function api(path, body, method = body === undefined ? "GET" : "POS
 }
 
 export const has = (table, key) => Object.hasOwn(table, key);
-

@@ -1,3 +1,4 @@
+import { sceneById } from "./studio-scenes.mjs";
 import { api, finishes, products, sources, stages } from "./studio-shared.mjs";
 import { solutions } from "./studio-solutions.mjs";
 import { preview } from "./studio-config.mjs";
@@ -252,6 +253,14 @@ function openOrder(order) {
     info.append(el("strong", order.code));
     const summary = [products[order.product]?.layouts[order.layout], finishes[order.finish], order.width && order.width + " см", order.timing].filter(Boolean).join(" · ");
     const solution = solutions[order.solutionId];
+    const scene = sceneById(order.sceneId);
+    if (scene) {
+      const link = el("a", "Открыть интерьер · " + scene.title + " ↗");
+      link.href = scene.href;
+      link.target = "_blank";
+      link.rel = "noopener";
+      info.append(link);
+    }
     for (const line of [solution && "Задача: " + solution.problem + " · " + solution.title, summary, order.attribution && "Кампания: " + order.attribution, order.note]) {
       if (line) info.append(el("p", line));
     }
