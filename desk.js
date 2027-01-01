@@ -1,8 +1,8 @@
 import "./studio-nav.mjs";
 import { partsText } from "./studio-parts.mjs";
-import { sceneById } from "./studio-scenes.mjs?v=looks1";
-import { api, finishes, products, sources, stages } from "./studio-shared.mjs?v=looks1";
-import { solutions } from "./studio-solutions.mjs?v=looks1";
+import { sceneById } from "./studio-scenes.mjs?v=picker2";
+import { api, finishes, products, sources, stages } from "./studio-shared.mjs?v=picker2";
+import { solutions } from "./studio-solutions.mjs?v=picker2";
 import { preview } from "./studio-config.mjs";
 
 const $ = (selector) => document.querySelector(selector);

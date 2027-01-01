@@ -6,9 +6,9 @@
   <meta name="description" content="Кухни, встроенные шкафы и корпусная мебель по вашим размерам. Woodlife, Саратов и Энгельс.">
   <meta name="theme-color" content="#252e26">
   <title>Каталог мебели и интерьеров Woodlife</title>
-  <link rel="stylesheet" href="studio.css?v=looks1">
-  <link rel="stylesheet" href="studio-gallery.css?v=looks1">
-  <script type="module" src="studio-gallery.mjs?v=looks1"></script>
+  <link rel="stylesheet" href="studio.css?v=picker2">
+  <link rel="stylesheet" href="studio-gallery.css?v=picker2">
+  <script type="module" src="studio-gallery.mjs?v=picker2"></script>
 </head>
 <body class="showroom gallery" data-theme="scandi">
 
@@ -116,7 +116,14 @@ SOFTWARE.
     <section id="styles" class="wrap studio" aria-label="Каталог вдохновения">
       <div class="tools">
         <h1>Вдохновение</h1>
-        <select id="style-subject" aria-label="Для какой мебели подобрать стиль?"><option value="">Кухни в интерьере</option></select>
+        <div class="subject-nav" role="group" aria-label="Выбор мебели">
+          <button type="button" aria-label="Предыдущий предмет" data-subject-step="-1"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+          <button type="button" id="style-subject" aria-haspopup="dialog" aria-controls="subject-picker">
+            <img alt=""><span><small>Выбрать мебель</small><strong></strong></span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
+          <button type="button" aria-label="Следующий предмет" data-subject-step="1"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+        </div>
         <div class="mode" role="group" aria-label="Источник изображений">
           <button type="button" data-mode="photo">Фотографии</button>
           <button type="button" data-mode="ai">Визуализации</button>
@@ -165,7 +172,7 @@ SOFTWARE.
       </div>
       <div class="catalog-controls">
         <div id="category-list" role="group" aria-label="Разделы каталога" hidden></div>
-        <label id="look-filter">Стиль<select aria-label="Стиль мебели в каталоге"><option value="">Все стили</option></select></label>
+        <div id="look-filter" role="group" aria-label="Стиль мебели в каталоге"></div>
       </div>
       <p class="no-results" role="status" hidden>По этому запросу ничего не нашлось. Попробуйте написать короче, например «шкаф» или «ящики».</p>
       <button type="button" class="compare-trigger" id="compare-saved" aria-haspopup="dialog" hidden>Сравнить варианты</button>
@@ -179,6 +186,17 @@ SOFTWARE.
       <div class="catalog-end"><span>Иллюстрации созданы с помощью ИИ.</span><a href="./?custom=1#brief" id="custom-idea">Описать свой заказ <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></div>
       <noscript>Чтобы открыть каталог, включите JavaScript или <a href="https://t.me/Woodlife164">посмотрите проекты в Telegram</a>.</noscript>
     </section>
+    <dialog id="subject-picker" aria-labelledby="picker-heading">
+      <header><h2 id="picker-heading">Что хотите посмотреть?</h2>
+        <button type="button" aria-label="Закрыть подбор" class="picker-close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      </header>
+      <div class="picker-controls">
+        <div id="subject-groups" role="group" aria-label="Категории мебели"></div>
+        <input type="search" aria-label="Найти мебель" maxlength="60" placeholder="Например, обувница" autocomplete="off">
+      </div>
+      <div id="subject-grid"></div>
+      <p class="picker-empty" hidden>Такой мебели не нашли. Попробуйте другое название или выберите раздел.</p>
+    </dialog>
     <dialog id="idea" aria-labelledby="idea-title">
       <button type="button" class="close-idea" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
       <div class="idea-inner">

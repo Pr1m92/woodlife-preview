@@ -1,10 +1,10 @@
-import { directions, solutions, rooms, groups } from "./studio-solutions.mjs?v=looks1";
+import { directions, solutions, rooms, groups } from "./studio-solutions.mjs?v=picker2";
 
-import { favoritesKey, readFavorites, sceneById, styles, variants, variant } from "./studio-scenes.mjs?v=looks1";
+import { favoritesKey, readFavorites, sceneById, styles, variants, variant } from "./studio-scenes.mjs?v=picker2";
 
 const photo = id => id === "island" ? variant(id, "scandi").image : "assets/woodlife/" + id + ".webp";
 
-export function mountCatalog(projectHref, styleForTask, showScene) {
+export function mountCatalog(projectHref, styleForTask, showScene, changeStyle) {
   const saved = new Set([...readFavorites()].filter(id => Object.hasOwn(solutions, id) || sceneById(id)));
   const savedScenes = document.querySelector("#saved-scenes");
   const like = document.querySelector("#like");
@@ -23,20 +23,29 @@ export function mountCatalog(projectHref, styleForTask, showScene) {
   const clear = search.querySelector("button");
   const noResults = document.querySelector(".no-results");
   const savedLink = document.querySelector(".saved-link");
-  const look = document.querySelector("#look-filter select");
+  const look = document.querySelector("#look-filter");
   const strip = document.querySelector("#idea-styles");
   const params = new URL(location.href).searchParams;
-  const initialLook = params.get("style") || sceneById(params.get("scene"))?.style;
-  for (const [style, info] of Object.entries(styles)) look.append(new Option(info.name, style));
-  if (Object.hasOwn(styles, initialLook)) look.value = initialLook;
-  look.addEventListener("change", () => {
-    const url = new URL(location.href);
-    if (look.value) url.searchParams.set("style", look.value);
-    else url.searchParams.delete("style");
-    history.replaceState(null, "", url);
-    render(active);
-  });
-  const selectedLook = id => section === "saved" ? null : variant(id, look.value);
+  const initialLook = params.get("style") ?? sceneById(params.get("scene"))?.style;
+  let selectedStyle = Object.hasOwn(styles, initialLook) ? initialLook : "";
+  for (const [key, name] of [["", "Все стили"], ...Object.entries(styles).map(([id, info]) => [id, info.name])]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.look = key;
+    button.textContent = key ? name : "Все";
+    if (!key) button.setAttribute("aria-label", name);
+    button.addEventListener("click", () => {
+      selectedStyle = key;
+      const url = new URL(location.href);
+      if (key || url.searchParams.has("scene")) url.searchParams.set("style", key);
+      else url.searchParams.delete("style");
+      history.replaceState(null, "", url);
+      if (key) changeStyle(key);
+      render(active);
+    });
+    look.append(button);
+  }
+  const selectedLook = id => section === "saved" ? null : variant(id, selectedStyle);
   let currentLook = null;
   let active = "all";
   let section = "solutions";
@@ -85,8 +94,9 @@ export function mountCatalog(projectHref, styleForTask, showScene) {
 
   function render(direction) {
     active = direction;
-    look.parentElement.hidden = section === "saved";
-    if (section !== "styles") document.body.dataset.theme = section !== "saved" && look.value ? look.value : "neutral";
+    look.hidden = section === "saved";
+    for (const button of look.children) button.setAttribute("aria-pressed", String(button.dataset.look === selectedStyle));
+    if (section !== "styles") document.body.dataset.theme = section !== "saved" && selectedStyle ? selectedStyle : "neutral";
     count.hidden = !saved.size;
     count.textContent = saved.size;
     if (sceneId) updateSaveButton(like, sceneId);
@@ -259,7 +269,7 @@ export function mountCatalog(projectHref, styleForTask, showScene) {
   return {
     select(id) {
       sceneId = id;
-      look.value = sceneById(id).style;
+      selectedStyle = sceneById(id).style;
       updateSaveButton(like, id);
     },
     selectSection,
