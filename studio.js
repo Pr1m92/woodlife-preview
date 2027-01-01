@@ -1,6 +1,7 @@
-import { api, finishes, has, products, stages } from "./studio-shared.mjs";
+import "./studio-nav.mjs";
+import { api, finishes, has, products, stages } from "./studio-shared.mjs?v=rooms3";
 import { readFavorites, sceneById } from "./studio-scenes.mjs";
-import { solutions } from "./studio-solutions.mjs";
+import { solutions } from "./studio-solutions.mjs?v=rooms3";
 import { preview } from "./studio-config.mjs";
 
 const form = document.querySelector("#brief-form");
@@ -15,7 +16,7 @@ const segments = {
   corner: [[58, 44, 244, 44], [58, 88, 44, 112]],
   u: [[58, 44, 244, 44], [58, 88, 44, 112], [258, 88, 44, 112]],
   open: [[58, 44, 244, 44], [58, 94, 44, 106], [258, 94, 44, 106]],
-  custom: [],
+  single: [], custom: [],
 };
 let lastLayout = "custom";
 let solutionId = "";
@@ -23,25 +24,8 @@ let scene = null;
 let requestId = null;
 const settings = document.querySelector("#settings");
 const confirmation = document.querySelector("#confirmation");
-const menu = document.querySelector(".menu");
-const nav = document.querySelector("#site-nav");
 const viewPlan = plan.querySelector(".view-plan");
 const conceptFinishes = { "compact-kitchen": "milk", "kitchen-window": "graphite", "narrow-hallway": "milk", "bathroom-storage": "graphite" };
-function toggleMenu(open) {
-  menu.setAttribute("aria-expanded", String(open));
-  menu.querySelector("use").setAttribute("href", open ? "#i-x" : "#i-menu");
-  nav.classList.toggle("expanded", open);
-}
-menu.addEventListener("click", () => toggleMenu(!nav.classList.contains("expanded")));
-document.addEventListener("click", (event) => {
-  if (!menu.contains(event.target) && nav.classList.contains("expanded")) toggleMenu(false);
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && nav.classList.contains("expanded")) {
-    toggleMenu(false);
-    menu.focus();
-  }
-});
 function showSketch(on) {
   plan.querySelector(".sketch").hidden = !on;
   document.querySelector("#brief-photo").hidden = on;
@@ -82,7 +66,10 @@ function updatePlan() {
   const { product, layout, finish, width, timing } = Object.fromEntries(new FormData(form));
   lastLayout = layout;
   plan.dataset.finish = finish;
-  document.querySelector("#size-label").textContent = ({
+  const single = layout === "single";
+  const length = solutionId === "countertop";
+  form.elements.width.placeholder = single && !length ? "Например, 60" : "Например, 300";
+  document.querySelector("#size-label").textContent = single ? (length ? "Длина столешницы, см" : "Ширина изделия, см") : ({
     kitchen: "Длина основной стены, см", wardrobe: "Ширина ниши, см", "built-in": "Ширина места, см",
   })[product];
   document.querySelector("#plan-kind").textContent = products[product].label;
@@ -99,13 +86,13 @@ function updatePlan() {
   document.querySelector("#selected-solution").hidden = !solution && !scene;
   document.querySelector("#selected-solution-title").textContent = [solution?.title, scene?.title].filter(Boolean).join(" · ");
   document.querySelector("#change-idea").href = scene
-    ? scene.href + (solution ? "&solution=" + solutionId : "") : "inspiration.html#solutions";
+    ? scene.href + (solution ? "&solution=" + solutionId : "") : solution?.hint ? "inspiration.html#items" : "inspiration.html#solutions";
   plan.querySelector(".photo-caption").textContent = scene?.author ? "Фото · " + scene.author + " / Unsplash" : "Идея · визуализация";
   const image = solutionId || { kitchen: "compact-kitchen", wardrobe: "wardrobe-niche", "built-in": "window-workspace" }[product];
   const photo = document.querySelector("#brief-photo");
   const path = scene?.image || "assets/woodlife/" + image + ".webp";
   if (photo.getAttribute("src") !== path) photo.src = path;
-  viewPlan.hidden = layout === "custom";
+  viewPlan.hidden = single || layout === "custom";
   if (viewPlan.hidden) showSketch(false);
   document.querySelector("#settings-summary").textContent = [
     !solution && products[product].label, products[product].layouts[layout], finishes[finish],
@@ -119,7 +106,7 @@ const sharedSolution = params.get("solution");
 const sharedScene = sceneById(params.get("scene"));
 const sharedProduct = has(solutions, sharedSolution) ? solutions[sharedSolution].product : sharedScene ? "kitchen" : params.get("product");
 const draft = params.has("custom") ? {} : has(products, sharedProduct)
-  ? { product: sharedProduct, scene: sharedScene?.id, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish") || sharedScene?.finish || conceptFinishes[sharedSolution], width: params.get("width"), solutionId: sharedSolution }
+  ? { product: sharedProduct, scene: sharedScene?.id, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish") || sharedScene?.finish || solutions[sharedSolution]?.finish || conceptFinishes[sharedSolution], width: params.get("width"), solutionId: sharedSolution }
   : readDraft();
 if (has(products, draft.product)) form.elements.product.value = draft.product;
 if (has(finishes, draft.finish)) form.elements.finish.value = draft.finish;
@@ -212,7 +199,7 @@ function briefText() {
     "Изделие: " + product.label,
     "Форма: " + product.layouts[values.layout],
     "Фактура: " + finishes[values.finish],
-    values.width && "Ширина: " + values.width + " см",
+    values.width && document.querySelector("#size-label").textContent.replace(", см", "") + ": " + values.width + " см",
     values.timing && "Старт: " + values.timing,
     values.note.trim() && "Пожелания: " + values.note.trim(),
   ].filter(Boolean).join("\n");

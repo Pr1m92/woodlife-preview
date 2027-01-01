@@ -84,7 +84,7 @@ input[type="checkbox"] { accent-color: var(--emerald); width: 17px; height: 17px
 .consent { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
 .form-message { border: 1px solid currentColor; border-radius: var(--r8); padding: 8px 12px; }
 .form-alternatives { display: flex; gap: 18px; flex-wrap: wrap; }
-.projects, .process { padding-block: clamp(46px, 8vw, 110px); }
+.projects, .process { padding-block: clamp(32px, 4vw, 64px); }
 .projects-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(18px, 4vw, 54px); }
 .project img { height: clamp(230px, 36vw, 450px); object-fit: cover; border-radius: var(--r12); }
 .project h3 { margin-top: 13px; font: 400 clamp(1.45rem, 3vw, 2.45rem)/1.12 var(--display); }
@@ -142,7 +142,7 @@ input[type="checkbox"] { accent-color: var(--emerald); width: 17px; height: 17px
 .hero-base a, .catalog-end a, .form-alternatives button, .edit-settings { display:inline-flex; gap:9px; align-items:center; }
 .hero-base span, .photo-caption { font-size:.78rem; color:#fff9ef; text-shadow:0 1px 5px #17100a; }
 /* Коллекция */
-.catalog { padding-block:clamp(42px,4.2vw,72px) 76px; }
+.catalog { padding-block:clamp(32px,3.8vw,60px) 46px; }
 .catalog-heading { margin-bottom:30px; align-items:center; }
 #catalog-filters { display:flex; gap:clamp(20px,2.3vw,38px); }
 #catalog-filters .icon, #catalog-filters .short-filter { display:none; }
@@ -182,7 +182,7 @@ summary { cursor:pointer; }
 #idea-save { border:1px solid var(--line); flex:none; }
 
 /* Проект и заказ */
-.brief-zone { padding-block:clamp(38px,5vw,86px); }
+.brief-zone { padding-block:clamp(32px,4vw,64px); }
 .plan { position:relative; border-radius:12px; overflow:hidden; background:#313e33; }
 #brief-photo { height:clamp(320px,34vw,540px); object-fit:cover; }
 .photo-caption { position:absolute; left:12px; bottom:14px; padding:4px 8px; background:#20170bb3; border-radius:8px; }
@@ -254,7 +254,7 @@ summary { cursor:pointer; }
   .head-row { min-height:65px; gap:5px; }
   .menu { margin-right:-8px; }
   .demo-label { margin-left:6px; }
-  .hero { padding:clamp(200px,32svh,380px) 0 90px; min-height:clamp(575px,79svh,795px); align-items:flex-end; }
+  .hero { padding:clamp(172px,27svh,315px) 0 87px; min-height:clamp(520px,72svh,740px); align-items:flex-end; }
   .hero img { object-position:57% 20%; }
   .hero::after { background:linear-gradient(#1b1009a6,transparent 25%,#170e0773 44%,#150e08ce 83%,#120c09eb); }
   .hero-inner { container-type:inline-size; }
@@ -315,3 +315,32 @@ summary { cursor:pointer; }
   .collections .icon { width:17px; }
 }
 @media(max-width:370px) { .collections .icon { display:none; } }
+
+/* Быстрая навигация */
+body button.to-top {
+  position:fixed; z-index:6; bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  right:clamp(12px,2vw,32px); width:46px; height:46px; padding:0;
+  display:grid; place-items:center; background:var(--forest); color:var(--surface);
+  border:1px solid #fff9; border-radius:50%; box-shadow:0 3px 14px #201d1833;
+}
+body button.to-top:hover { color:var(--forest); background:var(--gold); }
+.to-top svg { width:23px; height:23px; }
+body:has(dialog[open]) .to-top { display:none; }
+.site-head nav.expanded { max-height:calc(100svh - 88px); overflow:auto; }
+@media(max-width:760px) {
+  .showroom:not(.gallery) .catalog { padding-block:30px 18px; }
+  .showroom:not(.gallery) .catalog-end { margin:20px 0 0; gap:9px; padding-top:14px; }
+  .showroom:not(.gallery) .brief-grid { gap:16px; }
+  .showroom:not(.gallery) #brief-photo { height:154px; }
+  .showroom:not(.gallery) .project img { height:clamp(170px,49vw,260px); }
+  .showroom:not(.gallery) .project p { font-size:.94rem; }
+  .showroom:not(.gallery) .process ol { margin-top:18px; gap:12px; }
+  .showroom:not(.gallery) .process li { padding-top:10px; }
+  .showroom:not(.gallery) .process li p { margin-top:1px; font-size:.94rem; }
+  .footer, .desk { padding-bottom:70px; }
+}
+@media (max-width:760px) {
+  body button.to-top { width:42px; height:42px; }
+  body:has(input:focus,textarea:focus,select:focus) button.to-top { display:none; }
+  body button.to-top.near-field { top:calc(10px + env(safe-area-inset-top,0px)); bottom:auto; }
+}
