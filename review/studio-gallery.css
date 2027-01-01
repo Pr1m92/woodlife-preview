@@ -205,3 +205,73 @@ html:has(.gallery) { scroll-behavior:auto; }
   #category-list button { padding-inline:8px; font-size:.8rem; }
   .gallery .pieces .view-idea { column-gap:9px; padding-right:34px; }
 }
+
+/* Стили в каталоге и в карточке */
+.catalog-controls { display:flex; flex-wrap:wrap; gap:12px 20px; justify-content:space-between; align-items:center; margin-bottom:22px; }
+.catalog-controls:has(#look-filter[hidden]) { display:none; }
+.catalog-controls #category-list { margin:0; }
+#look-filter { display:flex; align-items:center; gap:10px; font-size:.94rem; color:var(--soft); }
+#look-filter select, #style-subject { margin:0; color:var(--text); border-color:var(--edge); background:var(--bg); font-size:1rem; cursor:pointer; }
+#look-filter select { min-width:154px; }
+#style-subject { width:min(30%,320px); }
+#style-subject option, #look-filter option { color:var(--ink); background:var(--surface); }
+.gallery .catalog .problem, .gallery .catalog-end span, .gallery #catalog-filters button { color:var(--soft); }
+.gallery .catalog-end { border-color:var(--edge); }
+.gallery #catalog-filters button[aria-pressed=true] { border-color:var(--text); color:var(--text); }
+.gallery #category-list button[aria-pressed=true] { color:var(--bg); }
+.gallery .catalog .pick-direct { color:var(--text); }
+.gallery .catalog .card-title { color:var(--text); }
+@media(min-width:961px) {
+  .gallery .catalog-list.pieces:not(:has(article:nth-child(5 of :not([hidden])))) { grid-template-columns:repeat(auto-fit,minmax(22%,1fr)); }
+  .gallery .catalog-list.pieces:not(:has(article:nth-child(5 of :not([hidden])))) .idea-frame { aspect-ratio:1.4; max-height:40svh; }
+  .gallery .catalog-list.pieces:not(:has(article:nth-child(2 of :not([hidden])))) { max-width:440px; }
+  .gallery .catalog-list.pieces:not(:has(article:nth-child(4 of :not([hidden])))) .card-title { font-size:clamp(1.45rem,2.1vw,2rem); }
+}
+.gallery .pieces .save-idea { color:var(--ink); }
+.gallery .catalog-list .save-idea[aria-pressed=true] { background:#fcf1da; color:#914134; }
+.idea-inner { grid-template-columns:1.18fr 1fr; }
+.idea-preview { min-width:0; padding:16px 0 16px 16px; align-self:center; }
+.idea-preview #idea-photo { width:100%; height:auto; aspect-ratio:1.35; border-radius:12px; }
+#idea-styles { display:grid; grid-template-columns:.87fr 1.12fr .87fr 1.14fr; gap:7px; margin-top:12px; }
+#idea-styles button { font-size:clamp(.72rem,1.3vw,.91rem); border-radius:8px; padding:4px 2px; min-width:0; }
+#idea-styles img { height:clamp(44px,5vw,68px); object-fit:cover; border-radius:6px; margin-bottom:4px; }
+#idea-styles button[aria-pressed=true] { box-shadow:0 0 0 2px var(--ink); font-weight:600; }
+#idea-styles button:hover { background:#e9dfcf; }
+#idea .idea-copy { padding:54px 7% 26px; }
+#idea .idea-copy h2 { font-size:clamp(1.7rem,2.7vw,2.7rem); }
+#idea .idea-copy p { margin:14px 0; }
+#idea .idea-copy details { margin-bottom:10px; padding-block:9px; }
+#idea .idea-copy a { display:block; width:fit-content; margin:9px 0 0; }
+#idea .idea-actions { margin-top:20px; }
+.furniture-view .enlarge { height:clamp(350px,50svh,570px); }
+.furniture-view .enlarge img { object-position:center 55%; }
+@media(max-width:980px) {
+  .tools { flex-wrap:wrap; }
+  #style-subject { width:min(100%,290px); }
+  .catalog-controls { gap:10px; }
+  .idea-inner { grid-template-columns:1fr; gap:0; }
+  #idea { width:min(94%,510px); }
+  .idea-preview { padding:0; }
+  .idea-preview #idea-photo { max-height:34svh; border-radius:0; }
+  #idea-styles { margin:9px 13px 0; }
+  #idea .idea-copy { padding:14px 18px 20px; }
+  #idea .idea-copy p { margin:10px 0; }
+  #idea .idea-actions { margin-top:14px; }
+}
+@media(max-width:800px) {
+  .furniture-view .enlarge { height:clamp(218px,66vw,410px); }
+  #style-subject { width:100%; }
+  .gallery .tools { display:flex; gap:8px; }
+  .gallery .tools h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .tools .mode { width:100%; }
+  .mode button { flex:1; }
+  .catalog-controls { margin-bottom:14px; }
+  #look-filter { width:100%; }
+  #look-filter select { flex:1; }
+}
+@media(max-width:510px) {
+  .gallery .pieces .save-idea { color:var(--text); }
+  #idea-styles button { font-size:clamp(.62rem,2.85vw,.83rem); }
+  #idea-styles { gap:3px; margin-inline:8px; }
+  #idea .idea-copy { font-size:.95rem; }
+}

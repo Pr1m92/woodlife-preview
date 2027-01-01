@@ -443,3 +443,5 @@ body:has(dialog[open]) .to-top { display:none; }
   #brief-style { gap:8px 12px; }
   #brief-style .compare-trigger { font-size:.88rem; padding:0 10px; }
 }
+.swatch.sage { background:#909875; }
+.plan[data-finish="sage"] { --finish:#909875; }

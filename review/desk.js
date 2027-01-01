@@ -1,8 +1,8 @@
 import "./studio-nav.mjs";
 import { partsText } from "./studio-parts.mjs";
-import { sceneById } from "./studio-scenes.mjs?v=words4";
-import { api, finishes, products, sources, stages } from "./studio-shared.mjs?v=words4";
-import { solutions } from "./studio-solutions.mjs?v=words4";
+import { sceneById } from "./studio-scenes.mjs?v=looks1";
+import { api, finishes, products, sources, stages } from "./studio-shared.mjs?v=looks1";
+import { solutions } from "./studio-solutions.mjs?v=looks1";
 import { preview } from "./studio-config.mjs";
 
 const $ = (selector) => document.querySelector(selector);
@@ -179,7 +179,7 @@ function render() {
   $("#stat-active").textContent = orders.filter(active).length;
   const term = search.value.trim().toLowerCase();
   let list = orders.filter((order) => (!customerFilter || customerFilter === contactKey(order.contact)) && (
-    !term || [order.name, order.contact, order.code, order.owner, products[order.product]?.label, solutions[order.solutionId]?.title, solutions[order.solutionId]?.terms, partsText(order.parts)]
+    !term || [order.name, order.contact, order.code, order.owner, sceneById(order.sceneId)?.title, products[order.product]?.label, solutions[order.solutionId]?.title, solutions[order.solutionId]?.terms, partsText(order.parts)]
       .some((value) => value?.toLowerCase().includes(term)) ||
       (/^[+\d\s()\-]+$/.test(term) && contactKey(order.contact).includes(contactKey(term)))
   ));
@@ -261,7 +261,7 @@ function openOrder(order) {
     const summary = [order.layout === "single" && solutionTitle(order) ? "" : products[order.product]?.layouts[order.layout], finishes[order.finish], order.width && order.width + " см", order.timing].filter(Boolean).join(" · ");
     const scene = sceneById(order.sceneId);
     if (scene) {
-      const link = el("a", "Открыть интерьер · " + scene.title + " ↗");
+      const link = el("a", "Посмотреть пример · " + scene.title + " ↗");
       link.href = scene.href;
       link.target = "_blank";
       link.rel = "noopener";
