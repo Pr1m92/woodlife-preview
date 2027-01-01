@@ -1,9 +1,9 @@
 import "./studio-nav.mjs";
-import { mountComparison } from "./studio-compare.mjs";
+import { mountComparison } from "./studio-compare.mjs?v=looks1";
 import { kitchenParts, decodeParts, encodeParts, partsText } from "./studio-parts.mjs";
-import { api, finishes, has, products, stages } from "./studio-shared.mjs?v=words4";
-import { readFavorites, sceneById, styles } from "./studio-scenes.mjs?v=words4";
-import { solutions } from "./studio-solutions.mjs?v=words4";
+import { api, finishes, has, products, stages } from "./studio-shared.mjs?v=looks1";
+import { readFavorites, sceneById, styles, variant, matchesProject } from "./studio-scenes.mjs?v=looks1";
+import { solutions } from "./studio-solutions.mjs?v=looks1";
 import { preview } from "./studio-config.mjs";
 
 const form = document.querySelector("#brief-form");
@@ -31,12 +31,13 @@ const styleTools = document.querySelector("#brief-style");
 const removeStyle = document.querySelector("#remove-style");
 const compareButton = styleTools.querySelector("button");
 const compare = mountComparison(applyStyle);
-compareButton.addEventListener("click", () => compare(scene));
+compareButton.addEventListener("click", () => compare(scene || variant(solutionId, "scandi"), null, solutionId || "interiors"));
 removeStyle.addEventListener("click", () => {
   applyStyle(null);
   compareButton.focus({ preventScroll: true });
 });
 function applyStyle(item) {
+  if (item?.solutionId && (!scene || form.elements.finish.value === scene.finish)) form.elements.finish.value = item.finish;
   scene = item;
   showSketch(false);
   requestId = null;
@@ -47,11 +48,11 @@ function applyStyle(item) {
 
 const galleryLinks = [...document.querySelectorAll('a[href^="inspiration.html"]')].map(link => [link, link.href]);
 function updateGalleryLinks({ product, layout, finish, width, timing }) {
-  const resume = product === "kitchen" && Boolean(solutionId || scene || width || timing || Object.keys(counts).length || layout !== "custom" || finish !== "oak");
+  const resume = solutionId || (product === "kitchen" && Boolean(scene || width || timing || Object.keys(counts).length || layout !== "custom" || finish !== "oak"));
   for (const [link, base] of galleryLinks) {
     const url = new URL(link.id === "change-idea" ? link.href : base);
     for (const [key, value] of Object.entries(utm)) if (value) url.searchParams.set(key, value);
-    if (resume) {
+    if (resume && !(product !== "kitchen" && url.searchParams.has("scene") && link.id !== "change-idea")) {
       for (const [key, value] of Object.entries({ product, layout, finish, width, timing, solution: solutionId, parts: encodeParts(counts) })) {
         if (value) url.searchParams.set(key, value);
       }
@@ -177,6 +178,7 @@ function updatePlan() {
   plan.dataset.finish = finish;
   const single = layout === "single";
   updateParts(product, layout);
+  if (scene?.solutionId && scene.solutionId !== solutionId) scene = variant(solutionId, scene.style);
   const several = product === "kitchen" && single && Object.keys(counts).length > 1;
   const length = solutionId === "countertop" && !several;
   document.querySelector("#layout-label").textContent = ({
@@ -202,14 +204,14 @@ function updatePlan() {
   const changeIdea = document.querySelector("#change-idea");
   changeIdea.href = scene ? scene.href + "#styles" : solution?.hint ? "inspiration.html#items" : "inspiration.html#solutions";
   changeIdea.textContent = scene ? "Все стили" : "Выбрать другой вариант";
-  styleTools.hidden = product !== "kitchen";
+  styleTools.hidden = !solutionId && product !== "kitchen";
   removeStyle.hidden = !scene;
   updateGalleryLinks({ product, layout, finish, width, timing });
   plan.querySelector(".photo-caption").textContent = scene?.author ? "Фото · " + scene.author + " / Unsplash" : "Пример интерьера · ИИ";
   const image = solutionId || { kitchen: "compact-kitchen", wardrobe: "wardrobe-niche", "built-in": "window-workspace" }[product];
   const photo = document.querySelector("#brief-photo");
   photo.alt = scene?.alt || solution?.title || products[product].label;
-  const path = scene?.image || "assets/woodlife/" + image + ".webp";
+  const path = scene?.image || (image === "island" ? variant(image, "scandi").image : "assets/woodlife/" + image + ".webp");
   if (photo.getAttribute("src") !== path) photo.src = path;
   viewPlan.hidden = single || layout === "custom";
   if (viewPlan.hidden) showSketch(false);
@@ -221,8 +223,8 @@ function updatePlan() {
   catch { /* The form still works without browser storage. */ }
 }
 
-const sharedSolution = params.get("solution");
 const sharedScene = sceneById(params.get("scene"));
+const sharedSolution = params.get("solution") || sharedScene?.solutionId;
 const sharedProduct = has(solutions, sharedSolution) ? solutions[sharedSolution].product : sharedScene ? "kitchen" : params.get("product");
 const draft = params.has("custom") ? {} : has(products, sharedProduct)
   ? { product: sharedProduct, parts: params.get("parts"), scene: sharedScene?.id, layout: params.get("layout") || solutions[sharedSolution]?.layout, finish: params.get("finish") || sharedScene?.finish || solutions[sharedSolution]?.finish || conceptFinishes[sharedSolution], width: params.get("width"), solutionId: sharedSolution }
@@ -239,7 +241,7 @@ if (form.elements.product.value === "kitchen") {
   parts.open = params.get("build") === "1";
 }
 buildLayouts(draft.layout || lastLayout);
-if (form.elements.product.value === "kitchen") scene = sceneById(draft.scene);
+if (matchesProject(sceneById(draft.scene), solutionId, form.elements.product.value)) scene = sceneById(draft.scene);
 settings.open = !solutionId && !scene;
 updatePlan();
 
@@ -329,7 +331,7 @@ function briefText() {
     wardrobe: { single: "отдельный шкаф", straight: "шкаф в нишу", corner: "угловой шкаф", open: "открытую гардеробную", custom: "шкаф или гардеробную" },
     "built-in": { straight: "мебель вдоль стены", corner: "мебель в угол", single: "мебель по своим размерам", custom: "мебель по своим размерам" },
   };
-  const finish = { oak: "под тёплый дуб", milk: "молочного цвета", graphite: "графитового цвета" };
+  const finish = { oak: "под тёплый дуб", milk: "молочного цвета", graphite: "графитового цвета", sage: "цвета шалфея" };
   return [
     "Здравствуйте! Хочу заказать " + project[values.product][values.layout] + ".",
     solutionId && !Object.hasOwn(kitchenParts, solutionId) && solutionId !== "kitchen-set" && "Мне понравился вариант «" + projectTitle() + "» на вашем сайте.",

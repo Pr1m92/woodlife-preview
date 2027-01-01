@@ -1,5 +1,5 @@
 import { decodeParts, encodeParts } from "./studio-parts.mjs";
-import { sceneById } from "./studio-scenes.mjs";
+import { sceneById, matchesProject } from "./studio-scenes.mjs";
 import { createServer } from "node:http";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -196,8 +196,8 @@ async function handleApi(req, res, url) {
     requireValue(counts && (contact.product === "kitchen" || !Object.keys(counts).length), "Проверьте, какие части кухни вы выбрали.");
     const parts = encodeParts(counts);
     const sceneId = text(value.sceneId, 40);
-    requireValue(!sceneId || (sceneById(sceneId) && contact.product === "kitchen"), "Уточните стиль кухни.");
     const solutionId = text(value.solutionId, 40);
+    requireValue(!sceneId || matchesProject(sceneById(sceneId), solutionId, contact.product), "Выберите пример для вашей мебели ещё раз.");
     requireValue(!solutionId || (has(solutions, solutionId) && solutions[solutionId].product === contact.product), "Выберите мебель в каталоге ещё раз.");
     const attribution = ["utm_source", "utm_medium", "utm_campaign"].map((key) => text(value[key], 100)).filter(Boolean).join(" / ");
     const { code } = addOrder({

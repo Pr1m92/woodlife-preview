@@ -12,7 +12,7 @@ export const products = {
   "built-in": { label: "Другая мебель", layouts: { single: "Отдельный предмет", straight: "Вдоль стены", corner: "В угол", custom: "Нужен совет" }, default: "custom" },
 };
 
-export const finishes = { oak: "Тёплый дуб", milk: "Молочный", graphite: "Графит" };
+export const finishes = { oak: "Тёплый дуб", milk: "Молочный", graphite: "Графит", sage: "Шалфей" };
 export const sources = { website: "Сайт", vk: "ВКонтакте", telegram: "Telegram", referral: "Рекомендация", other: "Другое" };
 
 export async function api(path, body, method = body === undefined ? "GET" : "POST") {

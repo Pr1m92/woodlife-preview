@@ -1,4 +1,4 @@
-import { styles, scenes, sceneById, readFavorites } from "./studio-scenes.mjs?v=words4";
+import { styles, scenes, sceneById, readFavorites, variants } from "./studio-scenes.mjs?v=looks1";
 
 // Only share the two public image IDs. A comparison never contains the project draft.
 export function mountComparison(choose) {
@@ -7,12 +7,12 @@ export function mountComparison(choose) {
   dialog.setAttribute("aria-labelledby", "compare-title");
   dialog.innerHTML = `
     <div class="compare-head">
-      <h2 id="compare-title">Сравните кухни</h2>
+      <h2 id="compare-title">Сравните варианты</h2>
       <button type="button" class="dismiss" aria-label="Закрыть сравнение" autofocus>×</button>
     </div>
     <div class="compare-pair"></div>
     <div class="compare-foot">
-      <p>В списке над каждой кухней можно выбрать другое фото или визуализацию.</p>
+      <p>Выберите два варианта в списках над изображениями.</p>
       <button type="button" class="subtle-link" aria-live="polite">Скопировать ссылку на сравнение</button>
       <a hidden></a>
     </div>`;
@@ -22,7 +22,7 @@ export function mountComparison(choose) {
   const columns = [0, 1].map(index => {
     const card = document.createElement("section");
     card.innerHTML = `
-      <select aria-label="${index ? "Вторая кухня" : "Первая кухня"}"></select>
+      <select aria-label="${index ? "Второй вариант" : "Первый вариант"}"></select>
       <figure><img alt=""><figcaption></figcaption></figure>
       <div class="compare-choice"><p></p><button class="button ink" type="button">Выбрать</button></div>`;
     dialog.querySelector(".compare-pair").append(card);
@@ -78,22 +78,33 @@ export function mountComparison(choose) {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
 
-  return (first, second) => {
+  return (first, second, scope) => {
     const saved = [...readFavorites()].map(sceneById).filter(Boolean);
-    first ||= saved[0] || scenes["scandi-1"];
+    const fromSaved = !first && !scope;
+    first ||= (fromSaved && saved[0]) || scenes["scandi-1"];
+    const sameSubject = variants[first.solutionId] || Object.values(scenes);
+    const available = fromSaved ? saved : sameSubject;
     if (!second || second === first) {
-      second = saved.find(item => item !== first)
-        || scenes[(first.style === "minimal" ? "scandi" : "minimal") + (first.author ? "-1" : "-ai")];
+      second = saved.find(item => item !== first && available.includes(item))
+        || sameSubject.find(item => item.style !== first.style && Boolean(item.author) === Boolean(first.author));
     }
+    const items = [...new Set([...available, first, second])];
+    const compact = first.solutionId && items.every(item => item.solutionId === first.solutionId);
+    dialog.querySelector("h2").textContent = compact ? first.title.split(" · ")[0] : "Сравните варианты";
+    dialog.querySelector(".compare-foot p").textContent = compact ? "Выберите два стиля в списках над изображениями." : "Выберите два варианта в списках над изображениями.";
     columns.forEach(({ select }, index) => {
       select.replaceChildren();
       for (const [style, { name }] of Object.entries(styles)) {
+        const entries = items.filter(entry => entry.style === style);
+        if (!entries.length) continue;
         const group = document.createElement("optgroup");
         group.label = name;
-        for (const item of Object.values(scenes).filter(entry => entry.style === style)) {
-          group.append(new Option(item.title + (saved.includes(item) ? " ♥" : ""), item.id));
+        for (const item of entries) {
+          const label = compact ? name : item.title;
+          const option = new Option(label + (saved.includes(item) ? " ♥" : ""), item.id);
+          (compact ? select : group).append(option);
         }
-        select.append(group);
+        if (!compact) select.append(group);
       }
       select.value = (index ? second : first).id;
     });

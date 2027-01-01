@@ -9,7 +9,7 @@ export const solutions = {
   "compact-kitchen": {
     direction: "kitchen", product: "kitchen", layout: "straight",
     problem: "Мало места для готовки",
-    title: "Компактная кухня",
+    title: "Компактная кухня", detail: "Всё необходимое вдоль одной стены",
     description: "Поставим технику вдоль одной стены и оставим между мойкой и плитой место для готовки. Если позволяет ширина прохода, предложим и угловой вариант.",
     prep: "Длина свободной стены и список техники, которую хотите встроить.",
     proof: ["#case-kitchen", "Посмотреть кухню Woodlife"],
@@ -17,7 +17,7 @@ export const solutions = {
   "kitchen-window": {
     direction: "kitchen", product: "kitchen", layout: "u",
     problem: "Хочется использовать место у окна",
-    title: "Кухня со столешницей у окна",
+    title: "Кухня со столешницей у окна", detail: "Рабочая поверхность вместо подоконника",
     description: "Проверим, можно ли продлить столешницу до окна. Подберём высоту так, чтобы окно по-прежнему открывалось.",
     prep: "Высота подоконника и фото окна с радиатором.",
     proof: ["https://t.me/Woodlife164/212", "Смотреть монтаж в Telegram"],
@@ -25,7 +25,7 @@ export const solutions = {
   "wardrobe-niche": {
     direction: "storage", product: "wardrobe", layout: "straight",
     problem: "Готовый шкаф не входит в нишу",
-    title: "Встроенный шкаф",
+    title: "Встроенный шкаф", detail: "По размеру ниши, от пола до потолка",
     description: "Сделаем шкаф по размеру ниши. Для длинных пальто оставим высокую секцию, а для белья и мелочей предусмотрим ящики.",
     prep: "Примерные размеры ниши и фото, на котором видны розетки и выступы.",
     proof: ["#case-wardrobe", "Посмотреть шкафы Woodlife"],
@@ -33,21 +33,21 @@ export const solutions = {
   "narrow-hallway": {
     direction: "storage", product: "built-in", layout: "straight",
     problem: "В прихожей тесно",
-    title: "Шкаф для узкой прихожей",
+    title: "Шкаф для узкой прихожей", detail: "С местом для верхней одежды и скамьёй",
     description: "Подберём глубину шкафа так, чтобы в прихожей было удобно разуться и открыть входную дверь. Для обуви можно сделать узкие полки.",
     prep: "Ширина прихожей и фото с открытой входной дверью.",
   },
   "bathroom-storage": {
     direction: "storage", product: "built-in", layout: "custom",
     problem: "Хочется спрятать трубы и бытовую химию",
-    title: "Шкаф для санузла",
+    title: "Шкаф для санузла", detail: "Полки за дверцами и доступ к трубам",
     description: "Закроем трубы дверцами, а рядом разместим полки для бытовой химии. Краны и счётчики останутся доступны.",
     prep: "Фото ниши со счётчиками и кранами, примерная глубина ниши.",
   },
   "window-workspace": {
     direction: "work", product: "built-in", layout: "straight",
     problem: "Негде поставить письменный стол",
-    title: "Письменный стол у окна",
+    title: "Письменный стол у окна", detail: "Столешница и полки для книг",
     description: "Впишем стол и полки в пространство у окна. Проверим, удобно ли пользоваться розетками и не мешает ли столешница открывать окно.",
     prep: "Ширина стены с окном, высота подоконника и расположение розеток.",
     proof: ["https://t.me/Woodlife164/195", "Смотреть проект в Telegram"],
@@ -59,6 +59,14 @@ export const solutions = {
     description: "Спланируем, где поставить технику и мойку, чтобы рядом осталось место для готовки. Вместе выберем шкафы, тумбы и столешницу.",
     prep: "Длина стен, список техники и фото, на котором видны розетки и трубы.",
     terms: "комплект целая вся полностью мебель для кухни кухня под ключ",
+  },
+  island: {
+    product: "kitchen", layout: "custom",
+    title: "Кухонный остров", hint: "Для готовки и завтраков",
+    problem: "Не хватает рабочей поверхности",
+    description: "Проверим, хватит ли места для прохода и открытых ящиков. Со стороны кухни можно запланировать хранение, а с другой стороны оставить место для стульев.",
+    prep: "Размеры кухни и расстояние от гарнитура до обеденного стола или стены напротив.",
+    terms: "островок барная стойка остров кухня",
   },
   "wall-cabinets": {
     product: "kitchen", layout: "single",
@@ -127,7 +135,7 @@ export const solutions = {
 };
 
 export const rooms = {
-  kitchen: ["Кухня", "kitchen-set", "wall-cabinets", "base-cabinets", "pullout-drawers", "countertop"],
+  kitchen: ["Кухня", "kitchen-set", "island", "wall-cabinets", "base-cabinets", "pullout-drawers", "countertop"],
   bedroom: ["Спальня", "freestanding-wardrobe", "wardrobe-niche", "window-workspace"],
   hallway: ["Прихожая", "narrow-hallway", "shoe-cabinet", "wardrobe-niche", "freestanding-wardrobe"],
   living: ["Гостиная", "media-console", "wardrobe-niche", "window-workspace"],
@@ -137,7 +145,7 @@ export const rooms = {
 export const groups = {
   popular: ["Подборка", "freestanding-wardrobe", "kitchen-set", "wall-cabinets", "base-cabinets", "pullout-drawers", "countertop"],
   wardrobes: ["Шкафы", "freestanding-wardrobe", "wardrobe-niche", "wall-cabinets", "bathroom-storage", "narrow-hallway"],
-  kitchen: ["Для кухни", "kitchen-set", "wall-cabinets", "base-cabinets", "pullout-drawers", "countertop"],
+  kitchen: ["Для кухни", "kitchen-set", "island", "wall-cabinets", "base-cabinets", "pullout-drawers", "countertop"],
   cabinets: ["Тумбы", "media-console", "vanity", "shoe-cabinet", "base-cabinets"],
   desks: ["Столы и столешницы", "window-workspace", "countertop"],
 };
