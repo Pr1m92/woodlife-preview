@@ -1,5 +1,5 @@
 import "./studio-nav.mjs";
-import { mountComparison } from "./studio-compare.mjs?v=picker2";
+import { mountComparison } from "./studio-compare.mjs?v=compare3";
 import { styles, scenes, sceneById, variants, variant } from "./studio-scenes.mjs?v=picker2";
 import { solutions } from "./studio-solutions.mjs?v=picker2";
 import { mountCatalog } from "./studio-catalog.mjs?v=picker2";

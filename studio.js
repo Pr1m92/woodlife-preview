@@ -1,5 +1,5 @@
 import "./studio-nav.mjs";
-import { mountComparison } from "./studio-compare.mjs?v=picker2";
+import { mountComparison } from "./studio-compare.mjs?v=compare3";
 import { kitchenParts, decodeParts, encodeParts, partsText } from "./studio-parts.mjs";
 import { api, finishes, has, products, stages } from "./studio-shared.mjs?v=picker2";
 import { readFavorites, sceneById, styles, variant, matchesProject } from "./studio-scenes.mjs?v=picker2";
